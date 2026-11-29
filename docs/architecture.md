@@ -1,4 +1,4 @@
-# Architecture (v0.2.0)
+# Architecture (v0.5.0)
 
 The application has two explicit data modes that share one interface shell:
 

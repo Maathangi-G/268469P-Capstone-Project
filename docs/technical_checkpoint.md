@@ -1,12 +1,25 @@
 # Technical checkpoint notes (checkpoint date: 30 November 2026)
 
-Milestone: **Foundation - Data Readiness Dashboard (v0.1.0)**.
-Recorded on 24 November 2026. Final submission: 23 December 2026.
+Current version: **v0.5.0**, covering milestones 1-5. Final submission: 23 December 2026.
 
-This is a foundation milestone. There is no trained model, no scheduler, and
-no analysis of real company records in this repository.
+| Milestone | Version | Scope |
+| --- | --- | --- |
+| 1 | v0.1.0 | Foundation: Data Readiness Dashboard on synthetic demonstration data |
+| 2 | v0.2.0 | Read-only integration of the private operational dataset |
+| 3 | v0.3.0 | EDA, coverage-target feasibility and guarded (unfitted) baseline |
+| 4 | v0.4.0 | Rule-based scheduling baseline on fictional scenarios |
+| 5 | v0.5.0 | CP-SAT optimizer and baseline comparison on fictional scenarios |
 
-## Implemented
+There is still no trained ML model; coverage-model training is blocked (see milestone 3). Both
+schedulers have been run only on fictional scenarios. Results from real records stay in a private folder
+outside this repository. Each milestone's section below records its results as they were at the time.
+
+## Milestone 1 - Foundation (v0.1.0, recorded 24 November 2026)
+
+At this milestone there was no trained model, no scheduler, and no analysis of
+real company records in this repository.
+
+### Implemented
 
 - Demonstration data contract (`docs/data_contract.md`, `src/agriflight/data/schema.py`).
 - Hand-written synthetic dataset, 27 rows, 6 fictional units, 3 fictional
@@ -25,7 +38,7 @@ no analysis of real company records in this repository.
   rules, Streamlit configured for localhost-only, headless use with usage
   statistics disabled.
 
-## Test outcomes (actual)
+### Test outcomes (actual)
 
 Environment: Windows 11, Python 3.14.7, pandas 3.1.1, Streamlit 1.67.0,
 pytest 9.2.0.
@@ -38,14 +51,14 @@ pytest 9.2.0.
 | Server startup (`streamlit run app/app.py`) | Server started; `/_stcore/health` returned `ok` on 127.0.0.1; not reachable on the LAN address |
 | Fresh clone following README commands | Install succeeded, 45 passed, server started; working tree stayed clean. A first attempt in a very long folder path failed during `pip install` (Windows path-length limit, Streamlit package files) - see README Windows note |
 
-## Not yet verified
+### Not yet verified
 
 - Manual interaction in a real browser (clicking tabs, filters, uploading a
   file, visual layout). Only headless script execution and server startup
   were checked automatically.
 - Behaviour on Python versions other than 3.14.7, and on macOS/Linux.
 
-## Current limitations
+### Current limitations
 
 - Only the demonstration schema is supported; raw company workbooks cannot be
   loaded (a reviewed adapter is planned).
@@ -63,7 +76,7 @@ pytest 9.2.0.
 - Approval of operating-unit, farm/division and alias mappings.
 - Client onboarding/service start dates.
 
-## Milestone 2 - read-only operational dataset integration (25 November 2026, awaiting student review)
+## Milestone 2 - read-only operational dataset integration (25 November 2026; commit approved by the student 25 November 2026)
 
 Implemented (uncommitted at the time of writing):
 - Explicit data modes: synthetic (default) and private, with the private package located through
@@ -113,7 +126,7 @@ Browser verification of the new tab has not been performed by the student or rec
 The Data Science component is **not** complete. Coverage prediction, its evaluation and the scheduling
 comparison remain outstanding.
 
-## Milestone 4 - rule-based scheduling baseline (27 November 2026, awaiting student review)
+## Milestone 4 - rule-based scheduling baseline (27 November 2026; commit approved by the student 27 November 2026)
 
 Details: [scheduling_baseline.md](scheduling_baseline.md).
 
@@ -131,7 +144,7 @@ corrected; the code's value was right. Fictional demo: 7 of 11 jobs scheduled, 4
 structured reasons, all independent checks passed. Cost coverage is incomplete by design: one rate is
 unknown. Browser verification of the new tab has not been performed or recorded.
 
-## Milestone 5 - CP-SAT optimizer and baseline comparison (27 November 2026, awaiting student review)
+## Milestone 5 - CP-SAT optimizer and baseline comparison (27 November 2026; commit approved by the student 27 November 2026)
 
 Details: [scheduling_optimizer.md](scheduling_optimizer.md).
 
@@ -149,7 +162,7 @@ test modules were skipped. Rounding audit: 0 of 280 durations changed in the sev
 baseline's solution is feasible in the optimizer's integer model in all seven.
 Every optimizer stage was OPTIMAL in all seven fictional scenarios. All itineraries passed the checker.
 Two test doubles were corrected during development; production code was unaffected. Manual browser check
-of private mode and the comparison section: reported as completed by the student (date not specified; not
+of private mode and the comparison section: reported as completed by the student on 27 November 2026 (not
 observed by the AI assistant). Commit approved by the student on 27 November 2026.
 
 ## Next implementation milestone (planned)

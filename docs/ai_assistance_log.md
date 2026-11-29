@@ -400,9 +400,9 @@ trailer. Published history is not rewritten to remove it.
   changes in this review.
 
 ### Student actions
-- The student reported completing a **manual browser check** of private mode and the optimizer comparison
-  section (stated by the student; not observed by the assistant). The date was not specified in the
-  approval message.
+- 2026-11-27: the student reported completing a **manual browser check** of private mode and the
+  optimizer comparison section (stated by the student; not observed by the assistant). The date was
+  missing from the approval message and was supplied by the student afterwards.
 - 2026-11-27: the student **approved committing and pushing** this milestone, limited to the 81 listed
   files (11 modified, 70 new) (stated by the student).
 - Not stated by the student: review of the optimizer code, or approval of decisions D32-D39 as a whole.
