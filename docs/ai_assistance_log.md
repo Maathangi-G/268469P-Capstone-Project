@@ -413,3 +413,25 @@ trailer. Published history is not rewritten to remove it.
   (none of the current scenarios is affected).
 - Version 1 rules: no overnight stays, multi-day jobs, handovers or job splitting.
 - Commit message written without a Claude co-author trailer, per the student's instruction.
+
+---
+
+## 2026-11-30 - Session 8: text-only fix to stale dashboard wording
+
+### Student input
+- The student pointed out stale wording in the dashboard, prompted by external review feedback, and
+  supplied the replacement text: the Overview paragraph still described only data readiness; the Project
+  Status page said there was no optimised scheduler; the milestone label still read "awaiting student
+  review" and could be confused with the assessed milestone.
+
+### AI work
+- Changed the wording only, in `app/app.py` (Overview paragraph, Overview caption label "Milestone:" ->
+  "Status:", Project Status sentence) and `src/agriflight/services/project_status.py` (`MILESTONE` now
+  reads "Development stage 5 ... (v0.5.0; commit approved by the student on 27 November 2026). Assessed
+  submission: Technical Checkpoint (Milestone 2)"). No logic changes.
+- Checked that no test asserts the old wording. Test suite after the change: 216 passed.
+
+### Student actions
+- 2026-11-30: the student **approved committing and pushing** this fix, limited to `app/app.py`,
+  `src/agriflight/services/project_status.py` and this log (stated by the student).
+- Not stated by the student: a code review.

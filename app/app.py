@@ -96,11 +96,12 @@ def _overview(frame: pd.DataFrame | None, source: str) -> None:
     st.subheader("Overview")
     st.markdown(
         "AgriFlight AI is a capstone decision-support prototype for agricultural drone-operation "
-        "planning. This milestone establishes **data readiness**: a documented schema, loading, "
-        "validation and inspection. It does **not** yet predict coverage, schedule visits or "
-        "assess cadence compliance."
+        "planning. It provides validated data loading and inspection, exploratory analysis, and draft "
+        "scheduling (a rule-based baseline and a CP-SAT optimizer) tested on fictional scenarios only. "
+        "It does **not** yet predict coverage, schedule real operations, or assess cadence compliance "
+        "on real records."
     )
-    st.caption(f"Milestone: {status.MILESTONE}")
+    st.caption(f"Status: {status.MILESTONE}")
     if frame is None:
         st.info("No data loaded. Choose the bundled demo or upload a CSV in the sidebar.")
         return
@@ -199,8 +200,8 @@ def _quality(frame: pd.DataFrame | None, report: ValidationReport | None, load_e
 
 def _status() -> None:
     st.subheader("Project Status")
-    st.markdown(f"**{status.MILESTONE}**. No trained model and no optimised scheduler; the scheduling baseline is "
-                "a rule-based draft on fictional inputs.")
+    st.markdown(f"**{status.MILESTONE}**. No trained model. The rule-based baseline and the CP-SAT optimizer "
+                "produce draft schedules on fictional inputs only; they are not dispatch authorisation.")
 
     c1, c2 = st.columns(2)
     with c1:

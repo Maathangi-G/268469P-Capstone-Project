@@ -6,7 +6,11 @@ Nothing here is a measured result.
 
 from __future__ import annotations
 
-MILESTONE = "Milestone 5 - CP-SAT optimizer and baseline comparison on fictional scenarios (v0.5.0, awaiting student review)"
+MILESTONE = (
+    "Development stage 5 -CP-SAT optimizer and baseline comparison on fictional scenarios "
+    "(v0.5.0; commit approved by the student on 27 November 2026). "
+    "Assessed submission: Technical Checkpoint (Milestone 2)"
+)
 
 CADENCE_POLICY = {
     "target_interval_days": 30,
