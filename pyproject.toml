@@ -18,6 +18,9 @@ app = ["streamlit>=1.40"]
 dev = ["pytest>=8"]
 # Tested with ortools 9.15.6755 on Python 3.14.7 (requires protobuf<6.34).
 optimizer = ["ortools>=9.15,<9.16"]
+# Reading the private analysis workbook (run_utilisation.py, build_shareable_dataset.py);
+# tested with openpyxl 3.1.5. Not needed to run from data/shareable/.
+utilisation = ["openpyxl>=3.1,<4"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

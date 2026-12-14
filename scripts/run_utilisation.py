@@ -5,6 +5,10 @@ Usage (from the repository root, with the virtual environment active):
     python scripts/run_utilisation.py --workbook <analysis.xlsx> --weather-dir <folder>
         --assumptions examples/utilisation/assumptions_example.json
 
+    # or, from the anonymised public dataset (no private files needed):
+    python scripts/run_utilisation.py --shareable-dir data/shareable
+        --assumptions examples/utilisation/assumptions_example.json --output-dir <outside repo>
+
 The workbook is the private drone-utilisation analysis workbook; only its
 value columns (dates, unit names, areas, drones, weather locations) are read,
 never its formulas. Outputs are CSV files written to
@@ -23,9 +27,9 @@ from pathlib import Path
 import pandas as pd
 
 from agriflight.utilisation import (
-    FleetAssumptions, FlyabilityRule, SlipThresholds, daily_fleet, daily_fleet_flyability,
-    drone_day_log, flag_flyable, load_weather_dir, monthly_flyable_summary, monthly_utilisation,
-    period_totals, plan_vs_actual, prepare_flights, status_summary,
+    FleetAssumptions, FlyabilityRule, SlipThresholds, combine_weather, daily_fleet,
+    daily_fleet_flyability, drone_day_log, flag_flyable, load_weather_dir, monthly_flyable_summary,
+    monthly_utilisation, parse_weather, period_totals, plan_vs_actual, prepare_flights, status_summary,
 )
 
 REPO = Path(__file__).resolve().parents[1]
@@ -54,14 +58,36 @@ def read_sheet(workbook: Path, sheet: str, columns: dict[str, str]) -> pd.DataFr
     return df.dropna(how="all").reset_index(drop=True)
 
 
+def read_shareable(folder: Path, plan_source: str):
+    """Flights, weather and plan records from the anonymised data/shareable/ CSV files."""
+    def csv(name: str) -> pd.DataFrame:
+        return pd.read_csv(folder / name, dtype=str, keep_default_na=False, encoding="utf-8")
+
+    flights = csv("flights.csv").rename(columns={"drone_code": "drone_id", "farm_code": "unit_id"})
+    raw_w = csv("weather_daily.csv").rename(columns={"weather_code": "farm_division_id", "date": "datetime"})
+    weather, weather_issues = combine_weather([parse_weather(raw_w, "weather_daily.csv")])
+    farms = csv("farms.csv")[["farm_code", "weather_code"]]
+    pva = csv("plan_vs_actual.csv")
+    pva = pva[pva["plan_source"] == plan_source].merge(farms, on="farm_code", how="left")
+    records = pva.rename(columns={"farm_code": "unit_id", "weather_code": "weather_location"})
+    return flights, weather, weather_issues, records
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--workbook", type=Path, required=True)
-    p.add_argument("--weather-dir", type=Path, required=True)
+    p.add_argument("--workbook", type=Path)
+    p.add_argument("--weather-dir", type=Path)
+    p.add_argument("--shareable-dir", type=Path,
+                   help="read the anonymised data/shareable/ files instead of the private workbook")
     p.add_argument("--assumptions", type=Path, required=True)
     p.add_argument("--plan-source", choices=sorted(PLAN_SHEETS), default="tracker")
     p.add_argument("--output-dir", type=Path, default=DEFAULT_OUT)
     args = p.parse_args(argv)
+    private_inputs = args.workbook is not None or args.weather_dir is not None
+    if args.shareable_dir is not None and private_inputs:
+        p.error("give either --shareable-dir, or --workbook and --weather-dir, not both")
+    if args.shareable_dir is None and (args.workbook is None or args.weather_dir is None):
+        p.error("give either --shareable-dir, or both --workbook and --weather-dir")
 
     out = args.output_dir.resolve()
     if out == REPO or REPO in out.parents:
@@ -73,10 +99,17 @@ def main(argv: list[str] | None = None) -> int:
     rule = FlyabilityRule(**cfg["flyability"])
     slip = SlipThresholds(**cfg["slippage"])
 
-    flights, flight_issues = prepare_flights(read_sheet(args.workbook, *FLIGHT_SHEET))
-    weather, weather_issues = load_weather_dir(args.weather_dir)
-    # The workbook names a weather location by its file stem, e.g. "<id>_<name>".
-    weather["file_location"] = weather["source_file"].str.replace(WEATHER_FILE_SUFFIX, "", regex=True)
+    if args.shareable_dir:
+        raw_flights, weather, weather_issues, records = read_shareable(args.shareable_dir, args.plan_source)
+        weather_key = "farm_division_id"   # holds the anonymised weather code
+    else:
+        raw_flights = read_sheet(args.workbook, *FLIGHT_SHEET)
+        weather, weather_issues = load_weather_dir(args.weather_dir)
+        # The workbook names a weather location by its file stem, e.g. "<id>_<name>".
+        weather["file_location"] = weather["source_file"].str.replace(WEATHER_FILE_SUFFIX, "", regex=True)
+        records = read_sheet(args.workbook, *PLAN_SHEETS[args.plan_source])
+        weather_key = "file_location"
+    flights, flight_issues = prepare_flights(raw_flights)
     flagged = flag_flyable(weather, rule)
 
     monthly = monthly_utilisation(flights, fleet, start, end)
@@ -85,8 +118,7 @@ def main(argv: list[str] | None = None) -> int:
         daily_fleet(flights, fleet, start, end)[["date", "drones_flying", "flights", "ha_flown"]],
         on="date", how="left")
     flyable = monthly_flyable_summary(daily)
-    pva = plan_vs_actual(read_sheet(args.workbook, *PLAN_SHEETS[args.plan_source]), weather, slip,
-                         weather_key="file_location")
+    pva = plan_vs_actual(records, weather, slip, weather_key=weather_key)
     counts, on_plan_rate = status_summary(pva)
 
     out.mkdir(parents=True, exist_ok=True)

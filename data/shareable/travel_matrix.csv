@@ -1,0 +1,388 @@
+from_code,to_code,pair_type,road_km,travel_h
+BASE,Farm A,base_to_farm,60.0,1.0
+BASE,Farm B,base_to_farm,35.0,0.75
+BASE,Farm C,base_to_farm,60.0,1.0
+BASE,Farm D,base_to_farm,45.0,0.75
+BASE,Farm E,base_to_farm,20.0,0.25
+BASE,Farm F,base_to_farm,25.0,0.5
+BASE,Farm G,base_to_farm,30.0,0.5
+BASE,Farm H,base_to_farm,20.0,0.5
+BASE,Farm I,base_to_farm,120.0,2.25
+BASE,Farm J,base_to_farm,115.0,2.25
+BASE,Farm K,base_to_farm,120.0,2.25
+BASE,Farm L,base_to_farm,35.0,0.75
+BASE,Farm M,base_to_farm,30.0,0.5
+BASE,Farm N,base_to_farm,30.0,0.5
+BASE,Farm O,base_to_farm,30.0,0.5
+BASE,Farm P,base_to_farm,25.0,0.5
+BASE,Farm Q,base_to_farm,60.0,1.0
+BASE,Farm R,base_to_farm,60.0,1.0
+BASE,Farm S,base_to_farm,55.0,1.0
+BASE,Farm T,base_to_farm,55.0,1.0
+BASE,Farm U,base_to_farm,60.0,1.25
+BASE,Farm V,base_to_farm,60.0,1.0
+BASE,Farm W,base_to_farm,70.0,1.25
+BASE,Farm X,base_to_farm,70.0,1.25
+BASE,Farm Y,base_to_farm,65.0,1.25
+BASE,Farm Z,base_to_farm,70.0,1.25
+BASE,Farm AA,base_to_farm,25.0,0.5
+BASE,Farm AB,base_to_farm,25.0,0.5
+BASE,Farm AC,base_to_farm,65.0,1.25
+BASE,Farm AD,base_to_farm,60.0,1.25
+BASE,Farm AE,base_to_farm,20.0,0.5
+BASE,Farm AF,base_to_farm,35.0,0.75
+BASE,Farm AG,base_to_farm,35.0,0.75
+BASE,Farm AH,base_to_farm,30.0,0.5
+BASE,Farm AI,base_to_farm,25.0,0.5
+BASE,Farm AJ,base_to_farm,70.0,1.25
+BASE,Farm AK,base_to_farm,55.0,1.0
+BASE,Farm AL,base_to_farm,45.0,1.0
+BASE,Farm AM,base_to_farm,55.0,1.0
+BASE,Farm AN,base_to_farm,55.0,1.0
+BASE,Farm AO,base_to_farm,55.0,1.0
+BASE,Farm AP,base_to_farm,55.0,1.0
+BASE,Farm AQ,base_to_farm,70.0,1.25
+BASE,Farm AR,base_to_farm,75.0,1.5
+BASE,Farm AS,base_to_farm,75.0,1.5
+BASE,Farm AT,base_to_farm,75.0,1.5
+BASE,Farm AU,base_to_farm,55.0,1.0
+BASE,Farm AV,base_to_farm,50.0,1.0
+BASE,Farm AW,base_to_farm,35.0,0.75
+BASE,Farm AX,base_to_farm,50.0,1.0
+BASE,Farm AY,base_to_farm,40.0,0.75
+BASE,Farm AZ,base_to_farm,35.0,0.75
+BASE,Farm BA,base_to_farm,60.0,1.0
+BASE,Farm BB,base_to_farm,30.0,0.5
+BASE,Farm BC,base_to_farm,35.0,0.75
+BASE,Farm BD,base_to_farm,100.0,2.0
+BASE,Farm BF,base_to_farm,205.0,3.75
+BASE,Farm BG,base_to_farm,30.0,0.5
+BASE,Farm BH,base_to_farm,190.0,3.5
+BASE,Farm BI,base_to_farm,40.0,0.75
+BASE,Farm BJ,base_to_farm,40.0,0.75
+BASE,Farm BK,base_to_farm,45.0,0.75
+BASE,Farm BL,base_to_farm,60.0,1.25
+BASE,Farm BM,base_to_farm,65.0,1.25
+BASE,Farm BN,base_to_farm,60.0,1.0
+BASE,Farm BP,base_to_farm,65.0,1.25
+BASE,Farm BQ,base_to_farm,55.0,1.0
+BASE,Farm BR,base_to_farm,60.0,1.25
+BASE,Farm BS,base_to_farm,10.0,0.25
+BASE,Farm BT,base_to_farm,115.0,2.25
+BASE,Farm BU,base_to_farm,115.0,2.25
+BASE,Farm BX,base_to_farm,20.0,0.5
+BASE,Farm BZ,base_to_farm,35.0,0.75
+BASE,Farm CC,base_to_farm,75.0,1.5
+BASE,Farm CD,base_to_farm,15.0,0.25
+BASE,Farm CE,base_to_farm,120.0,2.25
+BASE,Farm CF,base_to_farm,120.0,2.25
+BASE,Farm CG,base_to_farm,110.0,2.0
+BASE,Farm CH,base_to_farm,105.0,2.0
+BASE,Farm CI,base_to_farm,120.0,2.25
+BASE,Farm CJ,base_to_farm,105.0,2.0
+BASE,Farm CK,base_to_farm,115.0,2.25
+BASE,Farm CL,base_to_farm,120.0,2.25
+BASE,Farm CM,base_to_farm,115.0,2.0
+BASE,Farm CN,base_to_farm,115.0,2.25
+BASE,Farm CO,base_to_farm,115.0,2.25
+BASE,Farm CP,base_to_farm,120.0,2.25
+BASE,Farm CQ,base_to_farm,115.0,2.25
+BASE,Farm CR,base_to_farm,115.0,2.25
+BASE,Farm CS,base_to_farm,115.0,2.25
+BASE,Farm CT,base_to_farm,55.0,1.0
+BASE,Farm CU,base_to_farm,95.0,1.75
+Farm BC,Farm BI,same_group,10.0,0.25
+Farm BC,Farm BJ,same_group,5.0,0.25
+Farm BC,Farm BK,same_group,10.0,0.25
+Farm BC,Farm E,same_group,25.0,0.5
+Farm BC,Farm F,same_group,25.0,0.5
+Farm BI,Farm BJ,same_group,0.0,0.0
+Farm BI,Farm BK,same_group,5.0,0.0
+Farm BI,Farm E,same_group,30.0,0.5
+Farm BI,Farm F,same_group,30.0,0.5
+Farm BJ,Farm BK,same_group,5.0,0.0
+Farm BJ,Farm E,same_group,30.0,0.5
+Farm BJ,Farm F,same_group,30.0,0.5
+Farm BK,Farm E,same_group,30.0,0.5
+Farm BK,Farm F,same_group,30.0,0.5
+Farm E,Farm F,same_group,5.0,0.0
+Farm AA,Farm AB,same_group,5.0,0.0
+Farm AA,Farm AE,same_group,5.0,0.0
+Farm AA,Farm BB,same_group,15.0,0.25
+Farm AA,Farm BG,same_group,15.0,0.25
+Farm AB,Farm AE,same_group,10.0,0.25
+Farm AB,Farm BB,same_group,20.0,0.25
+Farm AB,Farm BG,same_group,15.0,0.25
+Farm AE,Farm BB,same_group,10.0,0.25
+Farm AE,Farm BG,same_group,10.0,0.25
+Farm BB,Farm BG,same_group,5.0,0.0
+Farm BL,Farm BM,same_group,5.0,0.0
+Farm BL,Farm BN,same_group,5.0,0.0
+Farm BM,Farm BN,same_group,5.0,0.25
+Farm BF,Farm BH,same_group,40.0,0.75
+Farm BD,Farm BU,same_group,15.0,0.25
+Farm BD,Farm CE,same_group,20.0,0.25
+Farm BD,Farm CF,same_group,20.0,0.25
+Farm BD,Farm CG,same_group,20.0,0.25
+Farm BD,Farm CH,same_group,20.0,0.25
+Farm BD,Farm CI,same_group,25.0,0.5
+Farm BD,Farm CJ,same_group,15.0,0.25
+Farm BD,Farm CK,same_group,20.0,0.5
+Farm BD,Farm CL,same_group,30.0,0.5
+Farm BD,Farm CM,same_group,20.0,0.25
+Farm BD,Farm CN,same_group,25.0,0.5
+Farm BD,Farm CO,same_group,25.0,0.5
+Farm BD,Farm CP,same_group,20.0,0.5
+Farm BD,Farm CQ,same_group,20.0,0.25
+Farm BD,Farm CR,same_group,20.0,0.5
+Farm BD,Farm CS,same_group,20.0,0.25
+Farm BU,Farm CE,same_group,15.0,0.25
+Farm BU,Farm CF,same_group,10.0,0.25
+Farm BU,Farm CG,same_group,10.0,0.25
+Farm BU,Farm CH,same_group,10.0,0.25
+Farm BU,Farm CI,same_group,10.0,0.25
+Farm BU,Farm CJ,same_group,10.0,0.25
+Farm BU,Farm CK,same_group,5.0,0.0
+Farm BU,Farm CL,same_group,15.0,0.25
+Farm BU,Farm CM,same_group,5.0,0.0
+Farm BU,Farm CN,same_group,5.0,0.0
+Farm BU,Farm CO,same_group,5.0,0.0
+Farm BU,Farm CP,same_group,10.0,0.25
+Farm BU,Farm CQ,same_group,0.0,0.0
+Farm BU,Farm CR,same_group,5.0,0.0
+Farm BU,Farm CS,same_group,0.0,0.0
+Farm CE,Farm CF,same_group,5.0,0.0
+Farm CE,Farm CG,same_group,25.0,0.5
+Farm CE,Farm CH,same_group,25.0,0.5
+Farm CE,Farm CI,same_group,25.0,0.5
+Farm CE,Farm CJ,same_group,25.0,0.5
+Farm CE,Farm CK,same_group,20.0,0.25
+Farm CE,Farm CL,same_group,25.0,0.5
+Farm CE,Farm CM,same_group,20.0,0.25
+Farm CE,Farm CN,same_group,20.0,0.25
+Farm CE,Farm CO,same_group,20.0,0.25
+Farm CE,Farm CP,same_group,10.0,0.25
+Farm CE,Farm CQ,same_group,15.0,0.25
+Farm CE,Farm CR,same_group,15.0,0.25
+Farm CE,Farm CS,same_group,15.0,0.25
+Farm CF,Farm CG,same_group,20.0,0.25
+Farm CF,Farm CH,same_group,20.0,0.5
+Farm CF,Farm CI,same_group,20.0,0.25
+Farm CF,Farm CJ,same_group,20.0,0.25
+Farm CF,Farm CK,same_group,15.0,0.25
+Farm CF,Farm CL,same_group,20.0,0.5
+Farm CF,Farm CM,same_group,15.0,0.25
+Farm CF,Farm CN,same_group,15.0,0.25
+Farm CF,Farm CO,same_group,15.0,0.25
+Farm CF,Farm CP,same_group,5.0,0.0
+Farm CF,Farm CQ,same_group,10.0,0.25
+Farm CF,Farm CR,same_group,15.0,0.25
+Farm CF,Farm CS,same_group,15.0,0.25
+Farm CG,Farm CH,same_group,0.0,0.0
+Farm CG,Farm CI,same_group,10.0,0.25
+Farm CG,Farm CJ,same_group,0.0,0.0
+Farm CG,Farm CK,same_group,5.0,0.25
+Farm CG,Farm CL,same_group,10.0,0.25
+Farm CG,Farm CM,same_group,5.0,0.0
+Farm CG,Farm CN,same_group,10.0,0.25
+Farm CG,Farm CO,same_group,10.0,0.25
+Farm CG,Farm CP,same_group,15.0,0.25
+Farm CG,Farm CQ,same_group,10.0,0.25
+Farm CG,Farm CR,same_group,10.0,0.25
+Farm CG,Farm CS,same_group,5.0,0.0
+Farm CH,Farm CI,same_group,10.0,0.25
+Farm CH,Farm CJ,same_group,0.0,0.0
+Farm CH,Farm CK,same_group,10.0,0.25
+Farm CH,Farm CL,same_group,15.0,0.25
+Farm CH,Farm CM,same_group,5.0,0.0
+Farm CH,Farm CN,same_group,10.0,0.25
+Farm CH,Farm CO,same_group,10.0,0.25
+Farm CH,Farm CP,same_group,15.0,0.25
+Farm CH,Farm CQ,same_group,10.0,0.25
+Farm CH,Farm CR,same_group,10.0,0.25
+Farm CH,Farm CS,same_group,5.0,0.25
+Farm CI,Farm CJ,same_group,15.0,0.25
+Farm CI,Farm CK,same_group,5.0,0.0
+Farm CI,Farm CL,same_group,0.0,0.0
+Farm CI,Farm CM,same_group,10.0,0.25
+Farm CI,Farm CN,same_group,5.0,0.0
+Farm CI,Farm CO,same_group,5.0,0.0
+Farm CI,Farm CP,same_group,15.0,0.25
+Farm CI,Farm CQ,same_group,10.0,0.25
+Farm CI,Farm CR,same_group,5.0,0.25
+Farm CI,Farm CS,same_group,10.0,0.25
+Farm CJ,Farm CK,same_group,10.0,0.25
+Farm CJ,Farm CL,same_group,15.0,0.25
+Farm CJ,Farm CM,same_group,5.0,0.25
+Farm CJ,Farm CN,same_group,10.0,0.25
+Farm CJ,Farm CO,same_group,10.0,0.25
+Farm CJ,Farm CP,same_group,15.0,0.25
+Farm CJ,Farm CQ,same_group,10.0,0.25
+Farm CJ,Farm CR,same_group,10.0,0.25
+Farm CJ,Farm CS,same_group,5.0,0.25
+Farm CK,Farm CL,same_group,5.0,0.25
+Farm CK,Farm CM,same_group,5.0,0.0
+Farm CK,Farm CN,same_group,0.0,0.0
+Farm CK,Farm CO,same_group,0.0,0.0
+Farm CK,Farm CP,same_group,10.0,0.25
+Farm CK,Farm CQ,same_group,5.0,0.0
+Farm CK,Farm CR,same_group,5.0,0.0
+Farm CK,Farm CS,same_group,5.0,0.0
+Farm CL,Farm CM,same_group,10.0,0.25
+Farm CL,Farm CN,same_group,5.0,0.25
+Farm CL,Farm CO,same_group,5.0,0.25
+Farm CL,Farm CP,same_group,15.0,0.25
+Farm CL,Farm CQ,same_group,10.0,0.25
+Farm CL,Farm CR,same_group,10.0,0.25
+Farm CL,Farm CS,same_group,10.0,0.25
+Farm CM,Farm CN,same_group,5.0,0.0
+Farm CM,Farm CO,same_group,5.0,0.0
+Farm CM,Farm CP,same_group,10.0,0.25
+Farm CM,Farm CQ,same_group,5.0,0.0
+Farm CM,Farm CR,same_group,5.0,0.0
+Farm CM,Farm CS,same_group,0.0,0.0
+Farm CN,Farm CO,same_group,0.0,0.0
+Farm CN,Farm CP,same_group,10.0,0.25
+Farm CN,Farm CQ,same_group,5.0,0.0
+Farm CN,Farm CR,same_group,5.0,0.0
+Farm CN,Farm CS,same_group,5.0,0.0
+Farm CO,Farm CP,same_group,10.0,0.25
+Farm CO,Farm CQ,same_group,5.0,0.0
+Farm CO,Farm CR,same_group,0.0,0.0
+Farm CO,Farm CS,same_group,5.0,0.0
+Farm CP,Farm CQ,same_group,10.0,0.25
+Farm CP,Farm CR,same_group,5.0,0.25
+Farm CP,Farm CS,same_group,10.0,0.25
+Farm CQ,Farm CR,same_group,5.0,0.0
+Farm CQ,Farm CS,same_group,0.0,0.0
+Farm CR,Farm CS,same_group,5.0,0.0
+Farm A,Farm AK,same_group,15.0,0.25
+Farm A,Farm B,same_group,25.0,0.5
+Farm A,Farm C,same_group,0.0,0.0
+Farm A,Farm CT,same_group,5.0,0.25
+Farm A,Farm L,same_group,40.0,0.75
+Farm AK,Farm B,same_group,20.0,0.25
+Farm AK,Farm C,same_group,20.0,0.25
+Farm AK,Farm CT,same_group,20.0,0.5
+Farm AK,Farm L,same_group,25.0,0.5
+Farm B,Farm C,same_group,25.0,0.5
+Farm B,Farm CT,same_group,20.0,0.5
+Farm B,Farm L,same_group,20.0,0.25
+Farm C,Farm CT,same_group,5.0,0.0
+Farm C,Farm L,same_group,40.0,0.75
+Farm CT,Farm L,same_group,35.0,0.75
+Farm AG,Farm AI,same_group,30.0,0.5
+Farm AG,Farm CD,same_group,30.0,0.5
+Farm AG,Farm M,same_group,15.0,0.25
+Farm AG,Farm N,same_group,10.0,0.25
+Farm AI,Farm CD,same_group,10.0,0.25
+Farm AI,Farm M,same_group,30.0,0.5
+Farm AI,Farm N,same_group,30.0,0.5
+Farm CD,Farm M,same_group,30.0,0.5
+Farm CD,Farm N,same_group,30.0,0.5
+Farm M,Farm N,same_group,0.0,0.0
+Farm BS,Farm BX,same_group,15.0,0.25
+Farm BS,Farm BZ,same_group,30.0,0.5
+Farm BS,Farm P,same_group,20.0,0.25
+Farm BX,Farm BZ,same_group,45.0,0.75
+Farm BX,Farm P,same_group,5.0,0.0
+Farm BZ,Farm P,same_group,50.0,1.0
+Farm AF,Farm AH,same_group,10.0,0.25
+Farm AF,Farm AL,same_group,15.0,0.25
+Farm AH,Farm AL,same_group,20.0,0.25
+Farm AJ,Farm AV,same_group,25.0,0.5
+Farm AJ,Farm BP,same_group,20.0,0.25
+Farm AJ,Farm D,same_group,25.0,0.5
+Farm AV,Farm BP,same_group,15.0,0.25
+Farm AV,Farm D,same_group,10.0,0.25
+Farm BP,Farm D,same_group,25.0,0.5
+Farm AU,Farm X,same_group,15.0,0.25
+Farm AU,Farm Z,same_group,15.0,0.25
+Farm X,Farm Z,same_group,5.0,0.0
+Farm AM,Farm AN,same_group,0.0,0.0
+Farm AM,Farm AO,same_group,5.0,0.0
+Farm AM,Farm AP,same_group,5.0,0.0
+Farm AM,Farm AX,same_group,10.0,0.25
+Farm AM,Farm AY,same_group,20.0,0.25
+Farm AM,Farm BR,same_group,5.0,0.0
+Farm AN,Farm AO,same_group,5.0,0.0
+Farm AN,Farm AP,same_group,5.0,0.0
+Farm AN,Farm AX,same_group,10.0,0.25
+Farm AN,Farm AY,same_group,20.0,0.25
+Farm AN,Farm BR,same_group,5.0,0.0
+Farm AO,Farm AP,same_group,0.0,0.0
+Farm AO,Farm AX,same_group,10.0,0.25
+Farm AO,Farm AY,same_group,20.0,0.25
+Farm AO,Farm BR,same_group,10.0,0.25
+Farm AP,Farm AX,same_group,10.0,0.25
+Farm AP,Farm AY,same_group,20.0,0.25
+Farm AP,Farm BR,same_group,10.0,0.25
+Farm AX,Farm AY,same_group,10.0,0.25
+Farm AX,Farm BR,same_group,15.0,0.25
+Farm AY,Farm BR,same_group,25.0,0.5
+Farm AW,Farm AZ,same_group,0.0,0.0
+Farm AW,Farm T,same_group,25.0,0.5
+Farm AZ,Farm T,same_group,25.0,0.5
+Farm AC,Farm AQ,same_group,10.0,0.25
+Farm AC,Farm AR,same_group,20.0,0.25
+Farm AC,Farm AS,same_group,10.0,0.25
+Farm AC,Farm AT,same_group,10.0,0.25
+Farm AC,Farm BQ,same_group,10.0,0.25
+Farm AC,Farm CC,same_group,15.0,0.25
+Farm AC,Farm W,same_group,10.0,0.25
+Farm AC,Farm Y,same_group,10.0,0.25
+Farm AQ,Farm AR,same_group,10.0,0.25
+Farm AQ,Farm AS,same_group,5.0,0.0
+Farm AQ,Farm AT,same_group,10.0,0.25
+Farm AQ,Farm BQ,same_group,20.0,0.25
+Farm AQ,Farm CC,same_group,5.0,0.0
+Farm AQ,Farm W,same_group,15.0,0.25
+Farm AQ,Farm Y,same_group,15.0,0.25
+Farm AR,Farm AS,same_group,10.0,0.25
+Farm AR,Farm AT,same_group,15.0,0.25
+Farm AR,Farm BQ,same_group,25.0,0.5
+Farm AR,Farm CC,same_group,5.0,0.0
+Farm AR,Farm W,same_group,25.0,0.5
+Farm AR,Farm Y,same_group,25.0,0.5
+Farm AS,Farm AT,same_group,5.0,0.0
+Farm AS,Farm BQ,same_group,20.0,0.5
+Farm AS,Farm CC,same_group,0.0,0.0
+Farm AS,Farm W,same_group,15.0,0.25
+Farm AS,Farm Y,same_group,20.0,0.25
+Farm AT,Farm BQ,same_group,20.0,0.5
+Farm AT,Farm CC,same_group,5.0,0.25
+Farm AT,Farm W,same_group,15.0,0.25
+Farm AT,Farm Y,same_group,15.0,0.25
+Farm BQ,Farm CC,same_group,20.0,0.5
+Farm BQ,Farm W,same_group,15.0,0.25
+Farm BQ,Farm Y,same_group,15.0,0.25
+Farm CC,Farm W,same_group,15.0,0.25
+Farm CC,Farm Y,same_group,20.0,0.25
+Farm W,Farm Y,same_group,0.0,0.0
+Farm H,Farm Q,same_group,40.0,0.75
+Farm H,Farm R,same_group,40.0,0.75
+Farm H,Farm S,same_group,35.0,0.75
+Farm H,Farm U,same_group,40.0,0.75
+Farm H,Farm V,same_group,40.0,0.75
+Farm Q,Farm R,same_group,0.0,0.0
+Farm Q,Farm S,same_group,5.0,0.0
+Farm Q,Farm U,same_group,5.0,0.0
+Farm Q,Farm V,same_group,0.0,0.0
+Farm R,Farm S,same_group,5.0,0.0
+Farm R,Farm U,same_group,0.0,0.0
+Farm R,Farm V,same_group,0.0,0.0
+Farm S,Farm U,same_group,5.0,0.0
+Farm S,Farm V,same_group,5.0,0.0
+Farm U,Farm V,same_group,5.0,0.0
+Farm AD,Farm BA,same_group,5.0,0.0
+Farm AD,Farm G,same_group,35.0,0.75
+Farm AD,Farm O,same_group,35.0,0.75
+Farm BA,Farm G,same_group,30.0,0.5
+Farm BA,Farm O,same_group,35.0,0.75
+Farm G,Farm O,same_group,20.0,0.25
+Farm CU,Farm I,same_group,40.0,0.75
+Farm CU,Farm J,same_group,40.0,0.75
+Farm CU,Farm K,same_group,40.0,0.75
+Farm I,Farm J,same_group,10.0,0.25
+Farm I,Farm K,same_group,5.0,0.0
+Farm J,Farm K,same_group,5.0,0.0

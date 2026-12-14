@@ -10,6 +10,12 @@ data/*
 data/sample/*
 !data/sample/demo_operations.csv
 !data/sample/README.md
+# Anonymised shareable derivative (student decision, 14 Dec 2026): coded CSVs and README only.
+# The real-name key stays in ..\Analysis_Private\shareable_key\ and is never in this tree.
+!data/shareable/
+data/shareable/*
+!data/shareable/*.csv
+!data/shareable/README.md
 
 # Private package, raw workbooks and archives (anywhere in the tree)
 # NOTE: these patterns also match tracked-looking names, so new modules and

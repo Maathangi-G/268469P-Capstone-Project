@@ -183,6 +183,22 @@ pandas 3.1.1, Streamlit and OR-Tools installed), 14 December 2026: **253 passed,
 (216 existing plus 37 new utilisation tests), with 6 pandas deprecation warnings
 (`Series.dt.dayofweek`) from the new package.
 
+## Development stage 6 (continued) - anonymised shareable dataset (14 December 2026; in progress)
+
+The student decided to publish an anonymised derivative of the operational data. Details are in
+[data/shareable/README.md](../data/shareable/README.md).
+
+| Kind | Status |
+| --- | --- |
+| Implemented | `agriflight.shareable` (coding, rounding, distance and redaction rules); `scripts/build_shareable_dataset.py`; seven coded CSV files; `--shareable-dir` mode in `scripts/run_utilisation.py`. |
+| Executed on real records | Builder run on the private workbook and weather files. The real-name key stays in the private sibling folder. |
+| Reproduction | From `data/shareable/` alone, the utilisation, flyable-day and status/reason results are identical to the private run. The daily flyable share differs because 7 unused weather files are excluded; the fleet-flyable day classification is identical. |
+| Privacy | Name scan over every published and changed file: 0 real-name hits. Coordinates have at most 1 decimal place. Positive control passed. |
+| Not done | Vehicle suitability: it needs the restricted identity key, so every farm is `unknown`. |
+
+Automated results (Windows 11, Python 3.14.7): **281 passed, 0 failed, 0 skipped** (253 before, plus 28
+new builder tests), with 9 pandas `dayofweek` deprecation warnings.
+
 ## Next implementation milestone (planned)
 
 1. Local-only adapter from the private staging tables to a reviewed schema,

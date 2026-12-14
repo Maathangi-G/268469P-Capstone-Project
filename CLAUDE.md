@@ -14,7 +14,22 @@ AgriFlight AI capstone (G. Maathangi, 268469P). Public GitHub repository.
   real-record screenshots or anything with real farm/client/pilot names,
   coordinates or costs.
 - Only `data/sample/demo_operations.csv` (synthetic, `data_origin = synthetic_demo`)
-  is publishable. New demo data must be written from scratch, not derived from real rows.
+  and the anonymised derivative in `data/shareable/` (see below) are publishable. New demo
+  data must be written from scratch, not derived from real rows.
+
+## Anonymised shareable dataset (student decision, 14 December 2026)
+- The student approved publishing an anonymised derivative of the operational data in
+  `data/shareable/`. It is built only by `scripts/build_shareable_dataset.py`; never edit it by hand.
+- Codes only: no farm, owner, estate, client, pilot, company or weather-file names, no drone serials,
+  no base-town name. The real-name key and tie-break salt live only in
+  `..\Analysis_Private\shareable_key\`, never in the repository.
+- Coordinates are published at 1 decimal place at most. Distances come from exact coordinates, rounded
+  to 5 km / 0.25 h. Only base-to-farm and same-group pairs are published (no full pairwise matrix).
+- Do not link these farms to the integrated dataset's pseudonymised IDs by matching areas, dates or any
+  other quasi-identifier.
+- Before any commit that touches `data/shareable/`, rerun the privacy scan (every real name, name
+  fragment of 4+ letters, company name, drone serials, coordinate precision): zero hits required.
+- The group schedule in it is a draft, not dispatch authorisation.
 - `.gitignore` does not protect already-tracked files: check `git status`,
   `git ls-files` and `git diff --cached` before every commit. Stage explicit paths.
 

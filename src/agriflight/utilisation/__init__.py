@@ -25,10 +25,12 @@ from agriflight.utilisation.slippage import (
 )
 from agriflight.utilisation.weather import (
     FlyabilityRule,
+    combine_weather,
     daily_fleet_flyability,
     flag_flyable,
     load_weather_dir,
     monthly_flyable_summary,
+    parse_weather,
     read_weather_csv,
 )
 
@@ -36,5 +38,6 @@ __all__ = [
     "FleetAssumptions", "daily_fleet", "drone_day_log", "monthly_utilisation", "period_totals",
     "prepare_flights", "SlipThresholds", "likely_reason", "plan_vs_actual", "slip_status",
     "status_summary", "FlyabilityRule", "daily_fleet_flyability", "flag_flyable",
-    "load_weather_dir", "monthly_flyable_summary", "read_weather_csv",
+    "load_weather_dir", "monthly_flyable_summary", "read_weather_csv", "parse_weather",
+    "combine_weather",
 ]

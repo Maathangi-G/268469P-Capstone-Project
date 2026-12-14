@@ -468,3 +468,70 @@ trailer. Published history is not rewritten to remove it.
   listed files (the student replied "ok" to the approval request covering both stage-6 commits).
 - Not stated by the student: a code review.
 
+---
+
+## 2026-12-14 - Session 10: anonymised shareable dataset (Claude Code)
+
+### Student input and decision
+- **Decision (stated by the student, 14 December 2026):** the student approved publishing an anonymised
+  derivative of the operational data in the repository. This changes the earlier rule that only the
+  synthetic demo CSV is publishable. It is recorded in `CLAUDE.md`.
+- The student specified the files, the coding scheme (farm letters by first flight date, W/P/D codes),
+  1-decimal coordinates, vehicle-suitability evidence, a draft label for the schedule, the key location
+  outside the repository, a privacy scan, reproduction targets and an October/November data check.
+- The assistant pointed out that a full pairwise distance matrix computed from exact coordinates would
+  let exact positions be reconstructed. The student chose coarse rounding (5 km / 0.25 h) and publishing
+  only base-to-farm and same-group pairs (options b and c).
+
+### AI work
+- Installed `openpyxl 3.1.5` in the project environment (`pip check` clean) and declared an optional
+  `utilisation` extra in `pyproject.toml`.
+- Reran the private analysis on Windows into `..\Analysis_Private\utilisation_v0_1_windows_recheck`
+  (the 14 December outputs were not overwritten). It gave 827 flights, 17.8% fleet utilisation and
+  0.54 drones needed per working day. On-plan rates were 67.5% for the plan source and 53.6% for the
+  tracker source.
+- Wrote `src/agriflight/shareable.py` (coding, rounding, distance and redaction rules),
+  `scripts/build_shareable_dataset.py`, `data/shareable/README.md` and the seven CSV files, plus
+  `tests/test_shareable_builder.py` (fictional workbook and weather fixtures).
+- Added a `--shareable-dir` mode to `scripts/run_utilisation.py`. Split `read_weather_csv` /
+  `load_weather_dir` into `parse_weather` and `combine_weather`; their behaviour is unchanged.
+- Added a narrow `.gitignore` exception: CSV files and the README in `data/shareable/` only.
+- Defects found and fixed before any commit:
+  - the base-town name appeared in a free-text trip reason (now redacted to `BASE`);
+  - "Not placed this month" schedule rows were misread as placed;
+  - `days_vs_due` was written as a float.
+- Not done: vehicle suitability. The workbook farms can be linked to the integrated dataset's vehicle
+  evidence only through its restricted identity key, which was not loaded. Matching on area and dates
+  would work, but it would re-identify farms, so it was not done. Every farm is `unknown`.
+
+### AI verification (performed by the assistant, not the student)
+- **Reproduction from `data/shareable/` alone** (`..\Analysis_Private\utilisation_shareable_check`):
+  - Monthly utilisation, period totals, monthly flyable days and the status-by-reason counts for both
+    plan sources are identical to the private run.
+  - The drone-day log is identical after mapping serials to codes.
+  - The daily flyable share differs on 188 of 334 days. The private run includes 7 weather files for
+    farms not yet flown, which are excluded from the shareable data. The fleet-flyable classification
+    is identical on every day.
+- **October/November check:** both months total 6,752.71 ha from 92 flights. The same 92 farms were
+  each flown exactly once in both months, and every flight carries its farm's fixed image-processing
+  area. Dates, drones and sources differ (gaps of 19-46 days, median 29; 14 November flights come from
+  the image-processing log). The month was not copied. The identical totals follow from the area
+  definition. This is documented in the dataset README; the data was not changed.
+- **Privacy scan** (local script, not committed):
+  - Name list: 450 names from every name column of the workbook, its farm-mapping sheet, all 103
+    weather-file names and their division column, plus the company name, the base town and the drone
+    serial prefix. These gave 208 word fragments of 4 or more letters, plus 11 short upper-case IDs.
+  - Scanned all 27 new or changed files, case-insensitive, matching whole words.
+  - Real-name hits: 0. The 53 word hits were all ordinary English words from column headers and notes,
+    each reviewed.
+  - Short-ID hits: only "PDF". Coordinates have at most 1 decimal place.
+  - Positive control: the same scan found 134 of the 208 fragments in the private key files.
+- Tests: see `docs/technical_checkpoint.md`.
+
+### Student actions
+- 2026-12-14: decision to publish an anonymised derivative (stated by the student).
+- 2026-12-14: the student **approved committing and pushing** this dataset as a second commit, limited
+  to the 19 listed files (the student replied "ok" to the approval request).
+- Not stated by the student: a code review, or a check of the published CSV files.
+- Correction: the assistant first described the step-2 commit as 14 files. It is 19: 11 new, 5
+  modified, and 3 step-1 files that step 2 changed.

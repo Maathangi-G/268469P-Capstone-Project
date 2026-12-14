@@ -53,9 +53,18 @@ def read_weather_csv(path: str | Path) -> pd.DataFrame:
         raise WeatherFormatError(f"{path.name}: not UTF-8 text") from exc
     except pd.errors.EmptyDataError as exc:
         raise WeatherFormatError(f"{path.name}: file is empty") from exc
+    return parse_weather(raw, path.name)
+
+
+def parse_weather(raw: pd.DataFrame, source_name: str) -> pd.DataFrame:
+    """Parse an all-text weather table (columns as in the Visual Crossing layout).
+
+    Used for single files and for the shareable ``weather_daily.csv`` (after renaming
+    ``weather_code`` to ``farm_division_id`` and ``date`` to ``datetime``).
+    """
     missing = [c for c in REQUIRED_WEATHER_COLUMNS if c not in raw.columns]
     if missing:
-        raise WeatherFormatError(f"{path.name}: missing columns {missing}")
+        raise WeatherFormatError(f"{source_name}: missing columns {missing}")
 
     out = pd.DataFrame({"farm_division_id": raw["farm_division_id"].str.strip()})
     out["date"] = pd.to_datetime(raw["datetime"].str.strip(), errors="coerce",
@@ -66,7 +75,7 @@ def read_weather_csv(path: str | Path) -> pd.DataFrame:
     for col in TEXT_WEATHER_COLUMNS:
         if col in raw.columns:
             out[col] = raw[col].str.strip().replace("", pd.NA)
-    out["source_file"] = path.name
+    out["source_file"] = source_name
     out["source_row"] = range(2, len(out) + 2)  # 1-based, after the header line
     return out
 
@@ -82,7 +91,11 @@ def load_weather_dir(folder: str | Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     files = sorted(folder.glob("*.csv"))
     if not files:
         raise FileNotFoundError(f"no weather CSV files in {folder}")
-    frames = [read_weather_csv(f) for f in files]
+    return combine_weather([read_weather_csv(f) for f in files])
+
+
+def combine_weather(frames: list[pd.DataFrame]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Concatenate parsed weather; drop and report invalid and duplicate unit-date rows."""
     weather = pd.concat(frames, ignore_index=True)
 
     issues: list[dict] = []

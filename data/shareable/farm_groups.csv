@@ -1,0 +1,19 @@
+group_code,trip_type,farm_codes_route_order,farms,area_ha,road_km_round_trip,travel_h,flying_setup_h,total_h,drone_days_needed,check,trip_type_reason,plan_status
+G01,Day trip,Farm E > Farm F > Farm BK > Farm BI > Farm BJ > Farm BC,6,451.39,100.0,1.75,7.95,9.75,1,OK,,draft_not_dispatch_authorisation
+G02,Day trip,Farm AB > Farm AA > Farm AE > Farm BG > Farm BB,5,483.15,75.0,1.5,8.15,9.5,1,OK,,draft_not_dispatch_authorisation
+G03,Day trip – long drive,Farm BT,1,269.37,230.0,4.25,4.1,8.5,1,OK,Single far site – day trip,draft_not_dispatch_authorisation
+G04,Day trip,Farm BN > Farm BM > Farm BL,3,190.68,130.0,2.5,3.47,6.0,1,OK,,draft_not_dispatch_authorisation
+G05,Day trip – long drive,Farm BH > Farm BF,2,94,425.0,8.0,1.84,9.75,1,Light day – add nearby farms,One combined trip instead of 2 separate trips (793 road km),draft_not_dispatch_authorisation
+G06,Overnight stay,Farm CJ > Farm CH > Farm CG > Farm CL > Farm CI > Farm CN > Farm CO > Farm CK > Farm CM > Farm CS > Farm BU > Farm CQ > Farm CR > Farm CP > Farm CF > Farm CE > Farm BD,17,732.59,270.0,5.0,14.72,19.75,2,OK,Stay chosen: day trips from BASE would need 3 drone-days and 669 road km,draft_not_dispatch_authorisation
+G07,Day trip,Farm B > Farm CT > Farm C > Farm A > Farm AK > Farm L,6,338.34,145.0,2.75,6.33,9.0,1,OK,,draft_not_dispatch_authorisation
+G08,Day trip,Farm M > Farm N > Farm AG > Farm AI > Farm CD,5,459.81,95.0,1.75,7.82,9.75,1,OK,,draft_not_dispatch_authorisation
+G09,Day trip,Farm P > Farm BX > Farm BS > Farm BZ,4,371.73,105.0,2.0,6.31,8.25,1,OK,,draft_not_dispatch_authorisation
+G10,Day trip,Farm AH > Farm AL > Farm AF,3,489.54,95.0,1.75,7.74,9.5,1,OK,,draft_not_dispatch_authorisation
+G11,Day trip,Farm D > Farm AJ > Farm BP > Farm AV,4,417.25,155.0,3.0,6.96,9.75,1,OK,,draft_not_dispatch_authorisation
+G12,Day trip,Farm AU > Farm X > Farm Z,3,424.2,145.0,2.75,6.81,9.5,1,OK,,draft_not_dispatch_authorisation
+G13,Day trip,Farm AY > Farm AX > Farm BR > Farm AN > Farm AM > Farm AP > Farm AO,7,405.49,130.0,2.5,7.54,10.0,1,OK,,draft_not_dispatch_authorisation
+G14,Day trip,Farm AZ > Farm AW > Farm T,3,437.31,120.0,2.25,7.0,9.25,1,OK,,draft_not_dispatch_authorisation
+G15,Day trip,Farm Y > Farm W > Farm AT > Farm AS > Farm CC > Farm AR > Farm AQ > Farm AC > Farm BQ,9,280.86,175.0,3.25,6.26,9.5,1,OK,,draft_not_dispatch_authorisation
+G16,Day trip,Farm H > Farm S > Farm R > Farm U > Farm V > Farm Q,6,420.79,125.0,2.25,7.51,9.75,1,OK,,draft_not_dispatch_authorisation
+G17,Day trip,Farm O > Farm AD > Farm BA > Farm G,4,431.35,130.0,2.5,7.16,9.5,1,OK,,draft_not_dispatch_authorisation
+G18,Day trip – long drive,Farm CU > Farm I > Farm K > Farm J,4,54.95,255.0,4.75,1.78,6.5,1,Light day – add nearby farms,Long drive for little area – fly together with other work in this area when possible,draft_not_dispatch_authorisation

@@ -1,0 +1,55 @@
+scenario,group_code,trip_type,drone_days,area_ha,cadence_due_date,window_start,window_end,scheduled_start,scheduled_end,placement,days_vs_due,within_window,days_passed_over_and_why,plan_status
+nov_replay_2_drones,G01,Day trip,1,451,2026-10-31,2026-10-26,2026-11-05,2026-11-02,2026-11-02,placed,2,Yes,,draft_not_dispatch_authorisation
+nov_replay_2_drones,G02,Day trip,1,483,2026-10-31,2026-10-26,2026-11-05,2026-11-02,2026-11-02,placed,2,Yes,,draft_not_dispatch_authorisation
+nov_replay_2_drones,G08,Day trip,1,460,2026-10-31,2026-10-26,2026-11-05,2026-11-03,2026-11-03,placed,3,Yes,02 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_2_drones,G16,Day trip,1,421,2026-10-31,2026-10-26,2026-11-05,2026-11-03,2026-11-03,placed,3,Yes,02 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_2_drones,G17,Day trip,1,431,2026-10-31,2026-10-26,2026-11-05,2026-11-04,2026-11-04,placed,4,Yes,02 Nov no free drone; 03 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_2_drones,G07,Day trip,1,338,2026-11-01,2026-10-27,2026-11-06,2026-11-04,2026-11-04,placed,3,Yes,02 Nov no free drone; 03 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_2_drones,G11,Day trip,1,417,2026-11-01,2026-10-27,2026-11-06,2026-11-05,2026-11-05,placed,4,Yes,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_2_drones,G09,Day trip,1,372,2026-11-04,2026-10-30,2026-11-09,2026-11-05,2026-11-05,placed,1,Yes,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_2_drones,G10,Day trip,1,490,2026-11-04,2026-10-30,2026-11-09,2026-11-09,2026-11-09,placed,5,Yes,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone; 05 Nov no free drone (+1 more),draft_not_dispatch_authorisation
+nov_replay_2_drones,G12,Day trip,1,424,2026-11-04,2026-10-30,2026-11-09,2026-11-09,2026-11-09,placed,5,Yes,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone; 05 Nov no free drone (+1 more),draft_not_dispatch_authorisation
+nov_replay_2_drones,G13,Day trip,1,405,2026-11-04,2026-10-30,2026-11-09,2026-11-13,2026-11-13,placed,9,Late,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone; 05 Nov no free drone (+5 more),draft_not_dispatch_authorisation
+nov_replay_2_drones,G14,Day trip,1,437,2026-11-04,2026-10-30,2026-11-09,2026-11-13,2026-11-13,placed,9,Late,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone; 05 Nov no free drone (+5 more),draft_not_dispatch_authorisation
+nov_replay_2_drones,G03,Day trip – long drive,1,269,2026-11-05,2026-10-31,2026-11-10,2026-11-16,2026-11-16,placed,11,Late,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone; 05 Nov no free drone (+6 more),draft_not_dispatch_authorisation
+nov_replay_2_drones,G18,Day trip – long drive,1,55,2026-11-05,2026-10-31,2026-11-10,2026-11-16,2026-11-16,placed,11,Late,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone; 05 Nov no free drone (+6 more),draft_not_dispatch_authorisation
+nov_replay_2_drones,G04,Day trip,1,191,2026-11-08,2026-11-03,2026-11-13,2026-11-17,2026-11-17,placed,9,Late,03 Nov no free drone; 04 Nov no free drone; 05 Nov no free drone; 06 Nov rain/wind at 3 farm(s) (+6 more),draft_not_dispatch_authorisation
+nov_replay_2_drones,G15,Day trip,1,281,2026-11-11,2026-11-06,2026-11-16,2026-11-17,2026-11-17,placed,6,Late,06 Nov rain/wind at 9 farm(s); 09 Nov no free drone; 10 Nov rain/wind at 9 farm(s); 11 Nov rain/wind at 9 farm(s) (+3 more),draft_not_dispatch_authorisation
+nov_replay_2_drones,G05,Day trip – long drive,1,94,2026-11-15,2026-11-10,2026-11-20,2026-11-18,2026-11-18,placed,3,Yes,10 Nov rain/wind at 2 farm(s); 11 Nov rain/wind at 2 farm(s); 12 Nov rain/wind at 2 farm(s); 13 Nov no free drone (+2 more),draft_not_dispatch_authorisation
+nov_replay_2_drones,G06,Overnight stay,2,733,2026-11-27,2026-11-22,2026-12-02,,,Not placed this month,,,23 Nov rain/wind at 17 farm(s); 24 Nov rain/wind at 17 farm(s); 25 Nov rain/wind at 17 farm(s); 26 Nov rain/wind at 17 farm(s) (+1 more),draft_not_dispatch_authorisation
+nov_replay_3_drones,G01,Day trip,1,451,2026-10-31,2026-10-26,2026-11-05,2026-11-02,2026-11-02,placed,2,Yes,,draft_not_dispatch_authorisation
+nov_replay_3_drones,G02,Day trip,1,483,2026-10-31,2026-10-26,2026-11-05,2026-11-02,2026-11-02,placed,2,Yes,,draft_not_dispatch_authorisation
+nov_replay_3_drones,G08,Day trip,1,460,2026-10-31,2026-10-26,2026-11-05,2026-11-02,2026-11-02,placed,2,Yes,,draft_not_dispatch_authorisation
+nov_replay_3_drones,G16,Day trip,1,421,2026-10-31,2026-10-26,2026-11-05,2026-11-03,2026-11-03,placed,3,Yes,02 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_3_drones,G17,Day trip,1,431,2026-10-31,2026-10-26,2026-11-05,2026-11-03,2026-11-03,placed,3,Yes,02 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_3_drones,G07,Day trip,1,338,2026-11-01,2026-10-27,2026-11-06,2026-11-03,2026-11-03,placed,2,Yes,02 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_3_drones,G11,Day trip,1,417,2026-11-01,2026-10-27,2026-11-06,2026-11-04,2026-11-04,placed,3,Yes,02 Nov no free drone; 03 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_3_drones,G09,Day trip,1,372,2026-11-04,2026-10-30,2026-11-09,2026-11-04,2026-11-04,placed,0,Yes,02 Nov no free drone; 03 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_3_drones,G10,Day trip,1,490,2026-11-04,2026-10-30,2026-11-09,2026-11-04,2026-11-04,placed,0,Yes,02 Nov no free drone; 03 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_3_drones,G12,Day trip,1,424,2026-11-04,2026-10-30,2026-11-09,2026-11-05,2026-11-05,placed,1,Yes,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_3_drones,G13,Day trip,1,405,2026-11-04,2026-10-30,2026-11-09,2026-11-05,2026-11-05,placed,1,Yes,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_3_drones,G14,Day trip,1,437,2026-11-04,2026-10-30,2026-11-09,2026-11-05,2026-11-05,placed,1,Yes,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_3_drones,G03,Day trip – long drive,1,269,2026-11-05,2026-10-31,2026-11-10,2026-11-13,2026-11-13,placed,8,Late,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone; 05 Nov no free drone (+5 more),draft_not_dispatch_authorisation
+nov_replay_3_drones,G18,Day trip – long drive,1,55,2026-11-05,2026-10-31,2026-11-10,2026-11-13,2026-11-13,placed,8,Late,02 Nov no free drone; 03 Nov no free drone; 04 Nov no free drone; 05 Nov no free drone (+5 more),draft_not_dispatch_authorisation
+nov_replay_3_drones,G04,Day trip,1,191,2026-11-08,2026-11-03,2026-11-13,2026-11-13,2026-11-13,placed,5,Yes,03 Nov no free drone; 04 Nov no free drone; 05 Nov no free drone; 06 Nov rain/wind at 3 farm(s) (+4 more),draft_not_dispatch_authorisation
+nov_replay_3_drones,G15,Day trip,1,281,2026-11-11,2026-11-06,2026-11-16,2026-11-09,2026-11-09,placed,-2,Yes,06 Nov rain/wind at 9 farm(s),draft_not_dispatch_authorisation
+nov_replay_3_drones,G05,Day trip – long drive,1,94,2026-11-15,2026-11-10,2026-11-20,2026-11-16,2026-11-16,placed,1,Yes,10 Nov rain/wind at 2 farm(s); 11 Nov rain/wind at 2 farm(s); 12 Nov rain/wind at 2 farm(s); 13 Nov no free drone,draft_not_dispatch_authorisation
+nov_replay_3_drones,G06,Overnight stay,2,733,2026-11-27,2026-11-22,2026-12-02,,,Not placed this month,,,23 Nov rain/wind at 17 farm(s); 24 Nov rain/wind at 17 farm(s); 25 Nov rain/wind at 17 farm(s); 26 Nov rain/wind at 17 farm(s) (+1 more),draft_not_dispatch_authorisation
+dec_plan_2_drones,G01,Day trip,1,451,2026-12-02,2026-11-27,2026-12-07,2026-12-01,2026-12-01,placed,-1,Yes,,draft_not_dispatch_authorisation
+dec_plan_2_drones,G02,Day trip,1,483,2026-12-02,2026-11-27,2026-12-07,2026-12-01,2026-12-01,placed,-1,Yes,,draft_not_dispatch_authorisation
+dec_plan_2_drones,G09,Day trip,1,372,2026-12-02,2026-11-27,2026-12-07,2026-12-02,2026-12-02,placed,0,Yes,01 Dec no free drone,draft_not_dispatch_authorisation
+dec_plan_2_drones,G16,Day trip,1,421,2026-12-02,2026-11-27,2026-12-07,2026-12-02,2026-12-02,placed,0,Yes,01 Dec no free drone,draft_not_dispatch_authorisation
+dec_plan_2_drones,G17,Day trip,1,431,2026-12-02,2026-11-27,2026-12-07,2026-12-03,2026-12-03,placed,1,Yes,01 Dec no free drone; 02 Dec no free drone,draft_not_dispatch_authorisation
+dec_plan_2_drones,G07,Day trip,1,338,2026-12-03,2026-11-28,2026-12-08,2026-12-03,2026-12-03,placed,0,Yes,01 Dec no free drone; 02 Dec no free drone,draft_not_dispatch_authorisation
+dec_plan_2_drones,G08,Day trip,1,460,2026-12-03,2026-11-28,2026-12-08,2026-12-04,2026-12-04,placed,1,Yes,01 Dec no free drone; 02 Dec no free drone; 03 Dec no free drone,draft_not_dispatch_authorisation
+dec_plan_2_drones,G11,Day trip,1,417,2026-12-03,2026-11-28,2026-12-08,2026-12-04,2026-12-04,placed,1,Yes,01 Dec no free drone; 02 Dec no free drone; 03 Dec no free drone,draft_not_dispatch_authorisation
+dec_plan_2_drones,G10,Day trip,1,490,2026-12-04,2026-11-29,2026-12-09,2026-12-07,2026-12-07,placed,3,Yes,01 Dec no free drone; 02 Dec no free drone; 03 Dec no free drone; 04 Dec no free drone,draft_not_dispatch_authorisation
+dec_plan_2_drones,G12,Day trip,1,424,2026-12-04,2026-11-29,2026-12-09,2026-12-07,2026-12-07,placed,3,Yes,01 Dec no free drone; 02 Dec no free drone; 03 Dec no free drone; 04 Dec no free drone,draft_not_dispatch_authorisation
+dec_plan_2_drones,G13,Day trip,1,405,2026-12-04,2026-11-29,2026-12-09,2026-12-08,2026-12-08,placed,4,Yes,01 Dec no free drone; 02 Dec no free drone; 03 Dec no free drone; 04 Dec no free drone (+1 more),draft_not_dispatch_authorisation
+dec_plan_2_drones,G14,Day trip,1,437,2026-12-04,2026-11-29,2026-12-09,2026-12-08,2026-12-08,placed,4,Yes,01 Dec no free drone; 02 Dec no free drone; 03 Dec no free drone; 04 Dec no free drone (+1 more),draft_not_dispatch_authorisation
+dec_plan_2_drones,G18,Day trip – long drive,1,55,2026-12-05,2026-11-30,2026-12-10,2026-12-09,2026-12-09,placed,4,Yes,01 Dec no free drone; 02 Dec no free drone; 03 Dec no free drone; 04 Dec no free drone (+2 more),draft_not_dispatch_authorisation
+dec_plan_2_drones,G04,Day trip,1,191,2026-12-06,2026-12-01,2026-12-11,2026-12-09,2026-12-09,placed,3,Yes,01 Dec no free drone; 02 Dec no free drone; 03 Dec no free drone; 04 Dec no free drone (+2 more),draft_not_dispatch_authorisation
+dec_plan_2_drones,G03,Day trip – long drive,1,269,2026-12-10,2026-12-05,2026-12-15,2026-12-10,2026-12-10,placed,0,Yes,07 Dec no free drone; 08 Dec no free drone; 09 Dec no free drone,draft_not_dispatch_authorisation
+dec_plan_2_drones,G15,Day trip,1,281,2026-12-11,2026-12-06,2026-12-16,2026-12-10,2026-12-10,placed,-1,Yes,07 Dec no free drone; 08 Dec no free drone; 09 Dec no free drone,draft_not_dispatch_authorisation
+dec_plan_2_drones,G05,Day trip – long drive,1,94,2026-12-16,2026-12-11,2026-12-21,2026-12-11,2026-12-11,placed,-5,Yes,,draft_not_dispatch_authorisation
+dec_plan_2_drones,G06,Overnight stay,2,733,2026-12-17,2026-12-12,2026-12-22,2026-12-14,2026-12-15,placed,-3,Yes,,draft_not_dispatch_authorisation
