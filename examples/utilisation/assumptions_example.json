@@ -1,0 +1,7 @@
+{
+  "_note": "Planning assumptions for the utilisation analysis. Capacity is a company estimate supplied by the student, not a measured value. Thresholds are analyst assumptions; change them here, never in code.",
+  "period": {"start": "2026-01-01", "end": "2026-11-30"},
+  "fleet": {"drones": 3, "capacity_ha_per_drone_day": 500, "light_day_share": 0.25},
+  "flyability": {"max_rain_mm": 10, "max_wind_kmh": 30, "fleet_min_share": 0.5},
+  "slippage": {"heavy_rain_mm": 10, "light_rain_mm": 2, "high_wind_kmh": 30}
+}

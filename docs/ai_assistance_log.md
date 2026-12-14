@@ -435,3 +435,36 @@ trailer. Published history is not rewritten to remove it.
 - 2026-11-30: the student **approved committing and pushing** this fix, limited to `app/app.py`,
   `src/agriflight/services/project_status.py` and this log (stated by the student).
 - Not stated by the student: a code review.
+
+---
+
+## 2026-12-14 - Session 9: utilisation, weather flyability and plan-vs-actual package
+
+### Student input
+- After the checkpoint, the student and the AI assistant built a private drone-utilisation analysis
+  workbook in chat (1 December 2026, versions v1-v7) from the Site Visit Planner tracker, monthly drone
+  schedules and 2026 daily weather files for 103 farm divisions. The student supplied the business
+  facts: three drones, an estimated 500 ha per drone-day, about 70 ha flown per hour.
+- The student asked for this work to be brought into the repository to show progress.
+
+### AI work
+- Wrote `src/agriflight/utilisation/` (weather, fleet, slippage), `scripts/run_utilisation.py`,
+  `examples/utilisation/assumptions_example.json`, `docs/utilisation_analysis.md`, three test modules
+  and a fictional fixture module. Logic follows the workbook formulas, except that missing weather is
+  reported as unknown rather than treated as 0 mm (documented).
+- One defect found while testing (a nullable-boolean aggregation error) and fixed. A first real-data
+  run matched no weather to slip records because the workbook names weather locations by file stem;
+  added an explicit `weather_key` option and reran.
+- Ran the script on the private records; outputs stayed in `..\Analysis_Private\utilisation_v0_1`.
+  Monthly utilisation and plan-vs-actual counts reconcile exactly with the workbook.
+- Test suite in the Linux VM: 211 passed, 4 skipped (Streamlit/OR-Tools not installed there).
+- Review in the Windows project environment (Claude Code, 14 December 2026): full suite 253 passed,
+  0 failed, 0 skipped, with 6 pandas deprecation warnings (`Series.dt.dayofweek`) from the new package.
+  `openpyxl`, which the script needs to read the workbook, is not installed in this environment and
+  not declared in `pyproject.toml`; the real-data run was therefore not repeated here.
+
+### Student actions
+- 2026-12-14: the student **approved committing and pushing** this stage, limited to the 13
+  listed files (the student replied "ok" to the approval request covering both stage-6 commits).
+- Not stated by the student: a code review.
+

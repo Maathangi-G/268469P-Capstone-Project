@@ -165,6 +165,24 @@ Two test doubles were corrected during development; production code was unaffect
 of private mode and the comparison section: reported as completed by the student on 27 November 2026 (not
 observed by the AI assistant). Commit approved by the student on 27 November 2026.
 
+## Development stage 6 - utilisation, weather flyability and plan-vs-actual (14 December 2026; in progress)
+
+Details: [utilisation_analysis.md](utilisation_analysis.md). Version label unchanged (v0.5.0) until the
+stage is approved.
+
+| Kind | Status |
+| --- | --- |
+| Implemented | `agriflight.utilisation` (weather loading and flyable-day rules, fleet utilisation, slip status and weather-reason rule); `scripts/run_utilisation.py`; example assumptions file. |
+| Executed on real records | Yes, via the script, outputs in the private sibling folder only. Results reconcile exactly with the private analysis workbook of 1 December 2026. |
+| Tested with fictional fixtures | All rules, boundaries, missing-weather handling and the output-folder guard. |
+| Not claimed | Causal attribution of delays to weather; a trained model; dispatch readiness. |
+
+Automated results (Linux VM, Python 3.10, without Streamlit and OR-Tools installed): **211 passed, 4
+skipped** (the skipped modules need Streamlit or OR-Tools). Windows 11 project environment (Python 3.14.7,
+pandas 3.1.1, Streamlit and OR-Tools installed), 14 December 2026: **253 passed, 0 failed, 0 skipped**
+(216 existing plus 37 new utilisation tests), with 6 pandas deprecation warnings
+(`Series.dt.dayofweek`) from the new package.
+
 ## Next implementation milestone (planned)
 
 1. Local-only adapter from the private staging tables to a reviewed schema,
