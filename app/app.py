@@ -22,6 +22,7 @@ APP_DIR = Path(__file__).resolve().parent
 if str(APP_DIR) not in sys.path:  # allow importing sibling view modules
     sys.path.insert(0, str(APP_DIR))
 
+import fleet_weather_view  # noqa: E402
 import operational_views  # noqa: E402
 import scheduling_view  # noqa: E402
 
@@ -96,10 +97,11 @@ def _overview(frame: pd.DataFrame | None, source: str) -> None:
     st.subheader("Overview")
     st.markdown(
         "AgriFlight AI is a capstone decision-support prototype for agricultural drone-operation "
-        "planning. It provides validated data loading and inspection, exploratory analysis, and draft "
-        "scheduling (a rule-based baseline and a CP-SAT optimizer) tested on fictional scenarios only. "
-        "It does **not** yet predict coverage, schedule real operations, or assess cadence compliance "
-        "on real records."
+        "planning. It provides validated data loading and inspection, exploratory analysis, draft "
+        "scheduling (a rule-based baseline and a CP-SAT optimizer) tested on fictional scenarios and "
+        "evaluated on an anonymised November 2026 scenario, and fleet, weather and late-flight analysis "
+        "of the anonymised shareable dataset. It does **not** yet predict coverage, schedule real "
+        "operations, or assess cadence compliance on approved service records."
     )
     st.caption(f"Status: {status.MILESTONE}")
     if frame is None:
@@ -200,8 +202,7 @@ def _quality(frame: pd.DataFrame | None, report: ValidationReport | None, load_e
 
 def _status() -> None:
     st.subheader("Project Status")
-    st.markdown(f"**{status.MILESTONE}**. No trained model. The rule-based baseline and the CP-SAT optimizer "
-                "produce draft schedules on fictional inputs only; they are not dispatch authorisation.")
+    st.markdown(f"**{status.MILESTONE}**. {status.SUMMARY}")
 
     c1, c2 = st.columns(2)
     with c1:
@@ -252,8 +253,8 @@ def main() -> None:
     if load_error:
         st.error(f"Could not load data: {load_error}")
 
-    tab_overview, tab_explorer, tab_quality, tab_schedule, tab_status = st.tabs(
-        ["Overview", "Data Explorer", "Data Quality", "Scheduling baseline", "Project Status"]
+    tab_overview, tab_explorer, tab_quality, tab_schedule, tab_fleet, tab_status = st.tabs(
+        ["Overview", "Data Explorer", "Data Quality", "Scheduling baseline", "Fleet & weather", "Project Status"]
     )
     with tab_overview:
         _overview(frame, source)
@@ -263,6 +264,8 @@ def main() -> None:
         _quality(frame, report, load_error)
     with tab_schedule:
         scheduling_view.render()
+    with tab_fleet:
+        fleet_weather_view.render()
     with tab_status:
         _status()
 

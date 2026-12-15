@@ -26,10 +26,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from agriflight.services.fleet_weather import read_shareable
 from agriflight.utilisation import (
-    FleetAssumptions, FlyabilityRule, SlipThresholds, combine_weather, daily_fleet,
-    daily_fleet_flyability, drone_day_log, flag_flyable, load_weather_dir, monthly_flyable_summary,
-    monthly_utilisation, parse_weather, period_totals, plan_vs_actual, prepare_flights, status_summary,
+    FleetAssumptions, FlyabilityRule, SlipThresholds, daily_fleet, daily_fleet_flyability, drone_day_log,
+    flag_flyable, load_weather_dir, monthly_flyable_summary, monthly_utilisation, period_totals,
+    plan_vs_actual, prepare_flights, status_summary,
 )
 
 REPO = Path(__file__).resolve().parents[1]
@@ -56,21 +57,6 @@ def read_sheet(workbook: Path, sheet: str, columns: dict[str, str]) -> pd.DataFr
         raise SystemExit(f"{sheet}: missing columns {missing}")
     df = df[list(columns)].rename(columns=columns)
     return df.dropna(how="all").reset_index(drop=True)
-
-
-def read_shareable(folder: Path, plan_source: str):
-    """Flights, weather and plan records from the anonymised data/shareable/ CSV files."""
-    def csv(name: str) -> pd.DataFrame:
-        return pd.read_csv(folder / name, dtype=str, keep_default_na=False, encoding="utf-8")
-
-    flights = csv("flights.csv").rename(columns={"drone_code": "drone_id", "farm_code": "unit_id"})
-    raw_w = csv("weather_daily.csv").rename(columns={"weather_code": "farm_division_id", "date": "datetime"})
-    weather, weather_issues = combine_weather([parse_weather(raw_w, "weather_daily.csv")])
-    farms = csv("farms.csv")[["farm_code", "weather_code"]]
-    pva = csv("plan_vs_actual.csv")
-    pva = pva[pva["plan_source"] == plan_source].merge(farms, on="farm_code", how="left")
-    records = pva.rename(columns={"farm_code": "unit_id", "weather_code": "weather_location"})
-    return flights, weather, weather_issues, records
 
 
 def main(argv: list[str] | None = None) -> int:

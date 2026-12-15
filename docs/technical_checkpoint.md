@@ -258,6 +258,19 @@ Details: [scheduling_real_month.md](scheduling_real_month.md). Supersedes the pa
 
 Automated results (Windows 11, Python 3.14.7): see the AI assistance log, Session 14.
 
+## Development stage 8, part B and 8b - "Fleet & weather" dashboard tab (15 December 2026; commit approved by the student on 15 December 2026)
+
+| Kind | Status |
+| --- | --- |
+| Implemented | `agriflight.services.fleet_weather` (monthly utilisation and flyable working days, plan-vs-actual status and likely reasons for both plan sources, the prediction results, and the stage-8a November comparison parsed into one row per fleet and plan); `app/fleet_weather_view.py` (presentation only); a new tab in the default dashboard. `scripts/run_utilisation.py` now imports the shared shareable-data reader. |
+| November section | Recorded plan, rule baseline, CP-SAT month and CP-SAT weekly for 2×3, 2×2 and 3×3: jobs before window start, in window, late jobs and days, drone-days, road km, travel hours, breaches. Statements generated from the result files: CP-SAT returned the baseline's plan (5 of 5, checked on the itineraries); travel is not like-for-like (6 recorded routes over 10 h). No advantage or saving claimed. |
+| Data shown | `data/shareable/` (labelled as anonymised company data, not synthetic). Result tables are read from `reports/` when the scripts have been run; otherwise the tab says so and gives the command. |
+| Status text | `project_status`: "Development stage 8 complete"; ±5-day window for anonymised records with the start HARD and the end soft; no optimisation advantage or saving claimed. |
+| Checked | Headless app run with the agent API on the real shareable data: 17.8% utilisation, 0.54 drones per working day, 67.5% / 53.6% on plan, November table of 11 rows, no exception, plan-source switch worked, no console warnings. The student stated a manual browser check was done on 15 December 2026 (details not stated). |
+
+Automated results (Windows 11, Python 3.14.7, Streamlit 1.67.0): **319 passed, 0 failed, 0 skipped** (311 before, plus 8
+tests).
+
 ## Next implementation milestone (planned)
 
 1. Local-only adapter from the private staging tables to a reviewed schema,

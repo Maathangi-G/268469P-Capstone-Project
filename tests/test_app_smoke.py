@@ -38,8 +38,11 @@ def _app() -> AppTest:
 
 
 @pytest.fixture(autouse=True)
-def _no_private_env(monkeypatch):
+def _no_private_env(monkeypatch, tmp_path):
     monkeypatch.delenv(ENV_VAR, raising=False)
+    # Keep the "Fleet & weather" tab off the shareable rows in these tests (see test_fleet_weather.py).
+    monkeypatch.setenv("AGRIFLIGHT_SHAREABLE_DIR", str(tmp_path / "no_shareable"))
+    monkeypatch.setenv("AGRIFLIGHT_REPORTS_DIR", str(tmp_path / "no_reports"))
 
 
 def test_app_runs_with_bundled_demo():
@@ -50,7 +53,11 @@ def test_app_runs_with_bundled_demo():
     assert "Validation failed: 7 error(s)" in text
     assert "No validation errors" not in text
     assert [t.label for t in at.tabs] == ["Overview", "Data Explorer", "Data Quality", "Scheduling baseline",
-                                          "Project Status"]
+                                          "Fleet & weather", "Project Status"]
+    assert "Development stage 8 complete" in _all_text(at)
+    assert "window START is HARD" in _all_text(at) and "window END is soft" in _all_text(at)
+    assert "No optimisation advantage or saving is claimed" in _all_text(at)
+    assert "The shareable dataset is not available" in _all_text(at)       # fixture hides data/shareable
     text = _all_text(at)
     assert "Synthetic demonstration scenario" in text
     assert "Not dispatch authorisation" in text

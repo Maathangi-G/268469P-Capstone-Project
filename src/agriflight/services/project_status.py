@@ -7,16 +7,27 @@ Nothing here is a measured result.
 from __future__ import annotations
 
 MILESTONE = (
-    "Development stage 5 -CP-SAT optimizer and baseline comparison on fictional scenarios "
-    "(v0.5.0; commit approved by the student on 27 November 2026). "
+    "Development stage 8 complete - fleet and weather dashboard, late-flight prediction and a fair "
+    "scheduler evaluation on the anonymised shareable dataset (package v0.5.0). "
     "Assessed submission: Technical Checkpoint (Milestone 2)"
+)
+
+SUMMARY = (
+    "Late-flight classifiers were trained and evaluated on the anonymised shareable dataset only "
+    "(no model on the private integrated package). The rule-based baseline and the CP-SAT optimizer "
+    "produce draft schedules on fictional scenarios and on the anonymised November 2026 scenario; "
+    "they are not dispatch authorisation. No optimisation advantage or saving is claimed (results: "
+    "Fleet & weather tab and docs/scheduling_real_month.md)."
 )
 
 CADENCE_POLICY = {
     "target_interval_days": 30,
     "operational_tolerance_days": 5,
     "proposal_tolerance_days": 3,
-    "status": "Recorded rules only. NOT applied to any real record; no due dates or late-visit labels are calculated.",
+    "status": ("For the anonymised records only, +/-5 days around the plan-source planned date is an approved "
+               "planning assumption (student decision, 15 December 2026): the window START is HARD (no flight "
+               "before planned date - 5 days) and the window END is soft (lateness penalised and reported). "
+               "Not applied to the private integrated dataset; not confirmed as a contractual service rule."),
     "note": (
         "Operational instruction (student): 30 days +/-5. Submitted proposal (p.1 and p.2 section 3.3): "
         "about 30 days after the previous completed flight, approximately +/-3 days. These are kept "
@@ -38,9 +49,15 @@ IMPLEMENTED = [
     "Coverage-target feasibility report and feature-availability review (results private).",
     "Historical-mean baseline: implemented and tested; not fitted or evaluated on operational targets.",
     "Rule-based scheduling baseline: draft itineraries, estimated costs and an independent checker "
-    "(fictional scenarios only; not optimisation, not dispatch authorisation).",
+    "(not optimisation, not dispatch authorisation).",
     "OR-Tools CP-SAT optimizer under the same rules (lexicographic: jobs, preferred-window days, travel) "
     "and a reproducible baseline comparison on seven fictional scenarios.",
+    "Anonymised shareable dataset (data/shareable/): codes only, rounded coordinates and distances.",
+    "Fleet utilisation, weather flyability and plan-vs-actual analysis (stage 6).",
+    "Late-flight prediction with a time-ordered split, baselines, sensitivity and post-hoc checks (stage 7).",
+    "Scheduler evaluation on the anonymised November 2026 scenario against the recorded month: hard window "
+    "start, full rounded travel matrix, whole-month and weekly CP-SAT, 2x3, 2x2 and 3x3 fleets (stage 8).",
+    "Fleet & weather dashboard tab presenting the stage 6-8 results (stage 8).",
 ]
 
 PENDING = [
@@ -49,7 +66,8 @@ PENDING = [
     "Cadence-window evaluation on approved service records.",
     "Fitting/evaluating the baseline and ML models (proposal section 3.2) on verified targets.",
     "Approved real planning scenario (due dates, resources, availability, depots, travel matrix, rates).",
-    "Comparison on an approved real scenario (optimizer and baseline currently tested on fictional inputs only).",
+    "Comparison on an approved real planning scenario (November 2026 uses anonymised records and student "
+    "planning assumptions, not approved company inputs; no cost rates).",
     "Overnight stays and multi-day jobs (supported by neither the baseline nor the optimizer yet).",
     "Weather-informed replanning, scenario and cost analysis (proposal sections 3.4-3.6).",
 ]
@@ -65,10 +83,11 @@ OPEN_DECISIONS = [
 ]
 
 NOT_CLAIMED = [
-    "No model has been trained; no accuracy, error or prediction results exist.",
-    "No completed services, due dates, overdue, late or cancellation labels have been derived.",
-    "No scheduling improvement, optimisation superiority, travel saving or cost saving is claimed.",
-    "Scheduling outputs are drafts on fictional inputs; no company division is made scheduler-ready.",
+    "No model has been trained on the private integrated package; late-flight results use the shareable data only.",
+    "No completed services, overdue or cancellation labels have been derived. 'Late' in stage 7 means completed "
+    "after the planned date in the shareable plan records, not a missed service.",
+    "No scheduling improvement, optimisation advantage, travel saving or cost saving is claimed.",
+    "Scheduling outputs are drafts; no company division is made scheduler-ready.",
     "Optimizer-vs-baseline differences on fictional scenarios are not company-level improvements.",
     "Source observations are not treated as completed flights or reconciled services.",
     "Budget rows are historical estimates, not actual spend or a forecast budget.",

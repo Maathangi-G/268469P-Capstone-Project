@@ -764,3 +764,73 @@ trailer. Published history is not rewritten to remove it.
 - 2026-12-15: the student **approved committing and pushing** stage 8a, limited to the 35 listed files
   (the student replied "ok" to the approval request).
 - Not stated by the student: a code review, or a check of the comparison results.
+
+## 2026-12-15 - Session 15: stage 8 part B and stage 8b, "Fleet & weather" dashboard tab (Claude Code)
+
+### Student input
+- After approving part A, the student asked for (part B):
+  - a "Fleet & weather" tab reading `data/shareable`, showing monthly utilisation and flyable days,
+    plan-vs-actual status and reasons, the prediction results (from `reports/prediction`, or a message)
+    and the November comparison;
+  - logic in `src/agriflight`, with `app.py` presentation only;
+  - a smoke test, and `project_status` updated to "Development stage 8".
+- Part B was then held back while stage 8a changed the November comparison (Session 14). Stage 8b
+  asked to finish it against the 8a results:
+  - recorded plan vs rule baseline vs CP-SAT month vs CP-SAT weekly for 2×3, 2×2 and 3×3, with jobs
+    before window start, jobs in window, late jobs and days, drone-days, road km, travel hours and
+    breaches;
+  - state that CP-SAT returned the baseline's plan, and that the travel comparison is not
+    like-for-like (the recorded plan includes long, probably overnight days);
+  - `project_status`: stage 8 complete; window start HARD, end soft; no optimisation advantage or
+    saving claimed;
+  - full suite and a headless app run, tabs for a manual browser check, then the proposed commit and
+    a wait for approval.
+
+### AI work (Claude Code, Claude Opus 5.5)
+- Part B (written before stage 8a, not committed then):
+  - new `services/fleet_weather.py`, using the existing utilisation functions. `read_shareable` moved
+    there from `scripts/run_utilisation.py`, which now imports it; its output was checked unchanged
+    (827 flights, 17.8%, 67.5%);
+  - new `app/fleet_weather_view.py`; the tab is added in `app/app.py`. Optional environment
+    overrides (`AGRIFLIGHT_SHAREABLE_DIR`, `AGRIFLIGHT_REPORTS_DIR`) let the tests use fictional files;
+  - result tables are read from `reports/`, not recomputed (the November evaluation takes about 30
+    minutes);
+  - the `app.py` Overview paragraph and several `project_status` lines were reworded, beyond the
+    requested label, so the dashboard no longer says that no model was trained or that scheduling is
+    fictional-only.
+- Stage 8b:
+  - `november_view` parses the stage-8a `comparison.csv` (metrics as rows, `plan [scenario]`
+    columns) into one row per fleet and plan, with readable breach labels. A file in another layout is
+    refused with an error, which the tab shows as a warning, rather than guessed;
+  - `cp_sat_matches_baseline` compares the saved itineraries job by job (day, crew-drone pair, stop).
+    The tab's statement that CP-SAT returned the baseline's plan is generated from this check, not
+    hard-coded; `november_notes` builds the other statements (plans with no schedule, the travel
+    caveat with the number of long recorded days, no claimed advantage);
+  - `project_status`: "Development stage 8 complete"; the cadence line says ±5 days is an approved
+    planning assumption for the anonymised records only, with the start HARD and the end soft; no
+    optimisation advantage or saving claimed. Measured results were kept out of this module, as its
+    docstring requires; the tab shows them.
+- Tests: `tests/test_fleet_weather.py` (fictional comparison file and itineraries, including a case
+  where CP-SAT differs and one where the itineraries are missing, and an old-layout file);
+  `tests/test_app_smoke.py` expects the new tab and the new status text and points the tab at empty
+  folders.
+- Followed the bundled Streamlit guidance: native elements, `alt=` on charts and tables, no CSS,
+  cached data loading, agent-API check of the running app.
+
+### AI verification (performed by the assistant, not the student)
+- Tests: 319 passed, 0 failed, 0 skipped (311 at commit 573df6d, plus 8 with fictional fixtures).
+- Ran the app headless (localhost, agent API) on the real shareable data and the stage-8a reports:
+  - six tabs; no exception; the Fleet & weather tab showed 17.8% utilisation, 0.54 drones per
+    working day and 67.5% / 53.6% on plan;
+  - the November table had 11 rows (4 plans × 2×3, 3 × 2×2, 4 × 3×3) matching
+    `docs/scheduling_real_month.md`, and the note "CP-SAT returned the rule baseline's plan in 5 of the
+    5 cases where it found one";
+  - switching the plan-source control worked; the server console showed no warnings or errors.
+- This is not a browser check. No type checker is configured in the project, so none was run.
+
+### Student actions
+- 2026-12-15: the student stated that they **did a manual browser check** of the app ("browser check
+  done on 15 Dec 2026"); the tabs or details checked were not stated.
+- 2026-12-15: the student **approved committing and pushing** part B and 8b, limited to the 9 listed
+  files (the student replied "ok" to the approval request).
+- Not stated by the student: a code review.
