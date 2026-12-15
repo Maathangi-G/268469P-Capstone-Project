@@ -9,6 +9,9 @@
 * Models: B0 majority class; B1 the existing weather rule (late when rain or
   wind is at or above the heavy thresholds); M1 logistic regression; M2
   histogram gradient boosting.
+* Post hoc: B2 "late if the farm is in an overnight group". It was suggested
+  after the stage-7 results were seen, so it is reported for comparison only and
+  never used for model selection, tuning or thresholds.
 """
 
 from __future__ import annotations
@@ -36,6 +39,9 @@ SEED = 42
 TRAIN_FRACTION = 0.7
 CV_SPLITS = 4
 BOOTSTRAP = 2000
+MIN_LATE = 5          # late flights needed in each of train and test to evaluate at all
+B2 = "B2_overnight_group_post_hoc"
+LEARNED = ("M1_logistic", "M2_hist_gradient_boosting")
 GRIDS = {
     # alpha = 1/C (scikit-learn 1.10 replaces C): C in {0.01, 0.1, 1, 10}.
     "M1_logistic": {"clf__alpha": [100.0, 10.0, 1.0, 0.1]},
@@ -151,12 +157,16 @@ class Evaluation:
     best_model: str
     diff_vs_b1: dict
     importance: pd.DataFrame
+    diff_vs_b2: dict = field(default_factory=dict)
     test_scores: dict = field(repr=False, default_factory=dict)
 
 
 def evaluate(table: pd.DataFrame, rule: SlipThresholds, n_bootstrap: int = BOOTSTRAP,
              n_repeats: int = 30) -> Evaluation:
     split = time_split(table)
+    for part, name in ((split.train, "training"), (split.test, "test")):
+        if int(part[TARGET].sum()) < MIN_LATE:
+            raise ValueError(f"fewer than {MIN_LATE} late flights in the {name} set")
     X_tr, y_tr = split.train[FEATURES], split.train[TARGET]
     X_te, y_te = split.test[FEATURES], split.test[TARGET].to_numpy()
 
@@ -166,6 +176,10 @@ def evaluate(table: pd.DataFrame, rule: SlipThresholds, n_bootstrap: int = BOOTS
     thresholds["B0_majority"] = 0.5
     scores["B1_weather_rule"] = weather_rule_scores(split.test, rule)
     thresholds["B1_weather_rule"] = 0.5
+    has_b2 = "overnight_group" in split.test and split.test["overnight_group"].notna().all()
+    if has_b2:
+        scores[B2] = split.test["overnight_group"].to_numpy(dtype=float)
+        thresholds[B2] = 0.5
 
     for name, model in candidate_models().items():
         search = GridSearchCV(model, GRIDS[name], cv=TimeSeriesSplit(n_splits=CV_SPLITS),
@@ -193,16 +207,22 @@ def evaluate(table: pd.DataFrame, rule: SlipThresholds, n_bootstrap: int = BOOTS
     results["pr_auc_ci_low_by_date"] = results["model"].map(lambda m: ci_day[m][0])
     results["pr_auc_ci_high_by_date"] = results["model"].map(lambda m: ci_day[m][1])
 
-    best = max(cv_scores, key=lambda k: (np.nan_to_num(cv_scores[k], nan=-1.0), k))   # chosen on training CV only
-    d = np.array(boot[best]) - np.array(boot["B1_weather_rule"])
-    d_day = np.array(boot_day[best]) - np.array(boot_day["B1_weather_rule"])
-    diff = {"model": best, "observed": float(results.set_index("model").loc[best, "pr_auc"]
-                                             - results.set_index("model").loc["B1_weather_rule", "pr_auc"]),
-            "ci_low": pct(d)[0], "ci_high": pct(d)[1], "ci_low_by_date": pct(d_day)[0],
-            "ci_high_by_date": pct(d_day)[1]}
+    observed = results.set_index("model")["pr_auc"]
+
+    def paired(model: str, base: str) -> dict:
+        d = np.array(boot[model]) - np.array(boot[base])
+        d_day = np.array(boot_day[model]) - np.array(boot_day[base])
+        return {"model": model, "baseline": base, "observed": float(observed[model] - observed[base]),
+                "ci_low": pct(d)[0], "ci_high": pct(d)[1], "ci_low_by_date": pct(d_day)[0],
+                "ci_high_by_date": pct(d_day)[1]}
+
+    # Chosen on training CV only; B2 is never a candidate.
+    best = max(cv_scores, key=lambda k: (np.nan_to_num(cv_scores[k], nan=-1.0), k))
+    diff = paired(best, "B1_weather_rule")
+    diff_b2 = {m: paired(m, B2) for m in LEARNED} if has_b2 else {}
     pi = permutation_importance(fitted[best], X_te, y_te, scoring="average_precision",
                                 n_repeats=n_repeats, random_state=SEED)
     imp = (pd.DataFrame({"feature": FEATURES, "importance_mean": pi.importances_mean,
                          "importance_std": pi.importances_std})
            .sort_values("importance_mean", ascending=False).reset_index(drop=True))
-    return Evaluation(split, results, params, cv_scores, ci, best, diff, imp, scores)
+    return Evaluation(split, results, params, cv_scores, ci, best, diff, imp, diff_b2, scores)

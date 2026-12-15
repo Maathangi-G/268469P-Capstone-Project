@@ -581,3 +581,65 @@ trailer. Published history is not rewritten to remove it.
 - 2026-12-15: the student **approved committing and pushing** this stage, limited to the 11 listed
   files (stated by the student).
 - Not stated by the student: a code review, or a check of the prediction results.
+
+---
+
+## 2026-12-15 - Session 12: stage 7b, target sensitivity and post-hoc checks (Claude Code)
+
+### Student input
+- The student requested five follow-ups to stage 7:
+  1. rerun the evaluation with late defined as slip > 0, > 2 and > 5 days, with slip > 0 kept as the
+     primary, pre-registered result;
+  2. count the multi-day trip artefact in overnight groups;
+  3. add the post-hoc baseline B2, "late if the farm is in an overnight group", labelled post hoc and
+     not used for model selection;
+  4. confirm in writing how `farm_groups.csv` was built;
+  5. add a "Sensitivity and post-hoc checks" section, with the interpretation that delays are driven
+     mainly by trip structure and location, not planned-date rain.
+- The B2 baseline and the interpretation were proposed by the student after seeing the stage-7
+  results.
+
+### AI work
+- `features.build_table` gained `late_after_days` (default 0, so the primary target is unchanged) and
+  `farm_groups`. It returns four check columns (`group_code`, `slip_days`, `overnight_group`,
+  `trip_days`) that are not in `FEATURES`.
+- `evaluate.evaluate` adds B2 when `overnight_group` is available. It reports paired bootstrap
+  differences M1 − B2 and M2 − B2, keeps B2 out of model selection, and refuses to evaluate with fewer
+  than 5 late flights in training or test.
+- New `prediction/checks.py` with `trip_length_artefact`. It counts a late flight as within the trip
+  length when 1 ≤ slip ≤ drone_days_needed − 1, which is an upper bound.
+- `run_prediction.py` runs both sources at all three thresholds and writes the sensitivity files and
+  `trip_length_artefact.csv`. Added 5 tests and the doc section; updated the stage-7 interpretation and
+  limitations, and the technical checkpoint.
+- Grouping provenance (item 4):
+  - Read in place, without copying, the private `_analysis_inputs/apply.py` and the keys of
+    `plan.json`. The script only rewrote route order and distance on 7 existing group rows (and the
+    draft-schedule dates and notes), so it does not show how membership was formed. No grouping code
+    was found.
+  - Computed co-flight agreement by month from `data/shareable/`.
+  - Reported that the records neither show that grouping used completion data, nor rule out that
+    flight dates (estimated positions, or calibration against recent routes including November)
+    influenced it. Added this to the limitations.
+- Findings reported honestly, including where they qualify the requested interpretation:
+  - The primary results reproduce stage 7 exactly.
+  - On the plan source, B2 reaches PR-AUC 0.641. Neither M1 nor M2 beats it with a date-level interval
+    that excludes zero at slip > 0.
+  - The trip-length artefact is at most 4 of 122 plan late flights (3.3%). G06's lateness is mostly
+    week-scale deferral, so "trip structure" is supported as an association, not as the same-trip
+    mechanism.
+  - The interpretation is worded as an association.
+
+### AI verification (performed by the assistant, not the student)
+- Tests: 298 passed, 0 failed, 0 skipped (293 before, plus 5).
+- The new tests check that:
+  - the threshold changes only the target;
+  - the check columns are not features;
+  - B2 leaves tuning, thresholds, selection and the learned models' metrics unchanged;
+  - the guard for too few late flights works;
+  - the artefact count is correct on a hand-made table.
+- The doc tables were generated from `reports/prediction/` outputs, not copied by hand.
+
+### Student actions
+- 2026-12-15: the student **approved committing and pushing** this stage, limited to the 8 listed
+  files (the student replied "ok" to the approval request).
+- Not stated by the student: a code review, or a check of the sensitivity results.

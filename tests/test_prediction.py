@@ -175,3 +175,82 @@ def test_evaluation_outputs(evaluation):
     assert evaluation.best_model in ("M1_logistic", "M2_hist_gradient_boosting")
     # the far, usually-late fictional farm makes the learned models beat the majority baseline
     assert r.loc["M1_logistic", "pr_auc"] > r.loc["B0_majority", "pr_auc"]
+
+
+# --- stage 7b: target sensitivity, post-hoc baseline B2, trip-length artefact -----------------------
+
+from agriflight.prediction.checks import trip_length_artefact  # noqa: E402
+from agriflight.prediction.features import CHECK_COLUMNS  # noqa: E402
+
+
+def groups_frame() -> pd.DataFrame:
+    return pd.DataFrame({"group_code": ["G01", "G02"], "trip_type": ["Overnight stay", "Day trip"],
+                         "drone_days_needed": ["2", "1"]})
+
+
+@pytest.fixture(scope="module")
+def grouped_table() -> pd.DataFrame:
+    return build_table(plan_frame(), farms_frame(), weather_frame(), "plan", farm_groups=groups_frame())
+
+
+def test_late_threshold_changes_only_the_target():
+    base = build_table(plan_frame(), farms_frame(), weather_frame(), "plan")
+    for k in (0, 1, 2):
+        t = build_table(plan_frame(), farms_frame(), weather_frame(), "plan", late_after_days=k)
+        assert (t["late"] == (t["slip_days"] > k).astype(int)).all()
+        pd.testing.assert_frame_equal(t[FEATURES], base[FEATURES])
+    assert build_table(plan_frame(), farms_frame(), weather_frame(), "plan", late_after_days=2)["late"].sum() \
+        < base["late"].sum()
+    with pytest.raises(ValueError):
+        build_table(plan_frame(), farms_frame(), weather_frame(), "plan", late_after_days=-1)
+
+
+def test_check_columns_are_not_features(table, grouped_table):
+    assert not set(CHECK_COLUMNS) & set(FEATURES)
+    assert table["overnight_group"].isna().all() and table["trip_days"].isna().all()   # no groups given
+    by_farm = grouped_table.groupby("farm_code")[["overnight_group", "trip_days"]].first()
+    assert by_farm.loc["Farm A", "overnight_group"] == 1.0 and by_farm.loc["Farm A", "trip_days"] == 2
+    assert by_farm.loc["Farm C", "overnight_group"] == 0.0 and by_farm.loc["Farm C", "trip_days"] == 1
+    assert by_farm.loc["Farm D", "overnight_group"] == 0.0 and np.isnan(by_farm.loc["Farm D", "trip_days"])
+
+
+@pytest.fixture(scope="module")
+def grouped_evaluation(grouped_table):
+    return E.evaluate(grouped_table, RULE, n_bootstrap=100, n_repeats=3)
+
+
+def test_post_hoc_b2_is_reported_but_never_selected(evaluation, grouped_evaluation, grouped_table):
+    r = grouped_evaluation.results.set_index("model")
+    assert E.B2 in r.index and E.B2 not in evaluation.results["model"].tolist()
+    assert grouped_evaluation.best_model in E.LEARNED
+    # B2 changes nothing about tuning, thresholds or selection of the learned models
+    assert grouped_evaluation.params == evaluation.params and grouped_evaluation.cv_pr_auc == evaluation.cv_pr_auc
+    learned = evaluation.results.set_index("model").loc[list(E.LEARNED)]
+    pd.testing.assert_frame_equal(r.loc[list(E.LEARNED)], learned)
+    test = grouped_evaluation.split.test
+    assert (grouped_evaluation.test_scores[E.B2] == test["overnight_group"].to_numpy()).all()
+    assert set(grouped_evaluation.diff_vs_b2) == set(E.LEARNED) and evaluation.diff_vs_b2 == {}
+    d = grouped_evaluation.diff_vs_b2["M1_logistic"]
+    assert d["baseline"] == E.B2
+    assert d["observed"] == pytest.approx(r.loc["M1_logistic", "pr_auc"] - r.loc[E.B2, "pr_auc"])
+
+
+def test_too_few_late_flights_is_refused(table):
+    few = table.copy()
+    few["late"] = 0
+    few.loc[few.index[:3], "late"] = 1
+    with pytest.raises(ValueError, match="late flights"):
+        E.evaluate(few, RULE, n_bootstrap=10, n_repeats=1)
+
+
+def test_trip_length_artefact_counts_slips_inside_the_trip():
+    t = pd.DataFrame({"group_code": ["G01"] * 4 + ["G02"] * 2 + [np.nan],
+                      "trip_days": [2, 2, 2, 2, 1, 1, np.nan],
+                      "slip_days": [1, 1, 7, 0, 1, 3, 2],
+                      "late": [1, 1, 1, 0, 1, 1, 1]})
+    a = trip_length_artefact(t).set_index("group_code")
+    assert list(a.index) == ["G01", "ALL late flights"]          # only multi-day groups are listed
+    assert a.loc["G01", "late_flights"] == 3 and a.loc["G01", "late_within_trip_length"] == 2
+    assert a.loc["G01", "share_of_group_late"] == pytest.approx(2 / 3)
+    assert a.loc["G01", "share_of_all_late"] == pytest.approx(2 / 6)
+    assert a.loc["ALL late flights", "late_flights"] == 6

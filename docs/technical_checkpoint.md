@@ -215,6 +215,18 @@ Automated results (Windows 11, Python 3.14.7, scikit-learn 1.10.0): **293 passed
 (281 before, plus 12 prediction tests). There are no deprecation warnings: `dt.dayofweek` was replaced
 by `dt.day_of_week`, and logistic regression `C` by `alpha`.
 
+### Stage 7b - target sensitivity and post-hoc checks (15 December 2026; commit approved by the student on 15 December 2026)
+
+| Kind | Status |
+| --- | --- |
+| Sensitivity (late = slip > 2, slip > 5) | Same split and method. Plan source: the selected model's advantage over B1 shrinks from +0.377 (slip > 0) to +0.227 and +0.074, and `group_size` stays the top feature. Tracker: still no reliable signal. slip > 0 remains the primary result. |
+| Post-hoc baseline B2 (overnight group) | Plan, slip > 0: B2 PR-AUC 0.641. M2 − B2 = +0.144 (date interval −0.006 to +0.270), M1 − B2 = +0.049 (includes zero). Not used for selection. |
+| Multi-day trip artefact | At most 4 of 122 plan late flights (3.3%), 0 of 50 tracker. G06's lateness is mostly deferral of 6 days or more. |
+| Group provenance | Clarke–Wright grouping per the workbook note. No completion data shown to be used, but November co-flights or estimated positions cannot be ruled out; this is listed as a limitation. |
+
+Automated results (Windows 11, Python 3.14.7, scikit-learn 1.10.0): **298 passed, 0 failed, 0 skipped**
+(293 before, plus 5 tests).
+
 ## Next implementation milestone (planned)
 
 1. Local-only adapter from the private staging tables to a reviewed schema,
