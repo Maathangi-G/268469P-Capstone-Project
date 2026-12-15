@@ -1,0 +1,4 @@
+equipment_id,equipment_type,input_status,provenance
+D1,drone,assumption,derived from data/shareable by scripts/build_november_scenario.py (SHAREABLE_NOV2026_3DRONES_3TEAMS)
+D2,drone,assumption,derived from data/shareable by scripts/build_november_scenario.py (SHAREABLE_NOV2026_3DRONES_3TEAMS)
+D3,drone,assumption,derived from data/shareable by scripts/build_november_scenario.py (SHAREABLE_NOV2026_3DRONES_3TEAMS)

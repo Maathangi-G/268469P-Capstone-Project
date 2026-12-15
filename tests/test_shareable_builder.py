@@ -94,6 +94,21 @@ def test_redact_free_text():
     assert sh.redact("nothing to hide", []) == "nothing to hide"
 
 
+def test_full_travel_rows_and_hours_from_rounded_km():
+    exact = {"Farm B": (7.0, 80.1), "Farm A": (7.0, 80.0), "Farm C": (7.5, 80.0)}
+    groups = {"Farm A": "G01", "Farm B": "G01", "Farm C": "G02"}
+    rows = sh.full_travel_rows((7.0, 79.9), exact, groups, 1.22, 53.0)
+    assert [(r["from_code"], r["to_code"], r["pair_type"]) for r in rows] == [
+        ("BASE", "Farm A", "base_to_farm"), ("BASE", "Farm B", "base_to_farm"), ("BASE", "Farm C", "base_to_farm"),
+        ("Farm A", "Farm B", "same_group"), ("Farm A", "Farm C", "farm_to_farm"), ("Farm B", "Farm C", "farm_to_farm")]
+    for r in rows:
+        assert r["road_km"] % sh.ROAD_KM_STEP == 0 and r["travel_h"] == round(r["road_km"] / 53.0, 3)
+    assert rows[3]["road_km"] == 15.0                       # 11.04 km x 1.22 = 13.5 -> 15
+    assert sh.hours_from_km(0.0, 53) == 0 and sh.hours_from_km(53.0, 53) == 1.0
+    with pytest.raises(ValueError):
+        sh.hours_from_km(10, 0)
+
+
 def test_same_group_pairs_only_within_groups():
     pairs = sh.same_group_pairs({"G01": ["Farm B", "Farm A", "Farm C"], "G02": ["Farm D"]})
     assert pairs == [("G01", "Farm A", "Farm B"), ("G01", "Farm A", "Farm C"), ("G01", "Farm B", "Farm C")]
@@ -229,9 +244,11 @@ def test_build_codes_rounding_and_travel(built):
     assert farms.loc[farms["farm_code"] == "Farm D", ["lat_approx", "group_code", "weather_code"]].iloc[0].tolist() \
         == ["", "", ""]
     travel = pd.read_csv(out / "travel_matrix.csv")
-    assert set(travel["pair_type"]) == {"base_to_farm", "same_group"}
-    assert len(travel[travel["pair_type"] == "same_group"]) == 1       # G01 pair only; no cross-group pair
-    assert (travel["road_km"] % sh.ROAD_KM_STEP == 0).all() and (travel["travel_h"] % sh.TRAVEL_H_STEP == 0).all()
+    # full matrix (student decision 15 Dec 2026): 3 located farms -> 3 base legs + 3 farm pairs
+    assert travel["pair_type"].value_counts().to_dict() == {"base_to_farm": 3, "farm_to_farm": 2, "same_group": 1}
+    assert "Farm D" not in set(travel["from_code"]) | set(travel["to_code"])   # unlocated farm has no legs
+    assert (travel["road_km"] % sh.ROAD_KM_STEP == 0).all()
+    assert (travel["travel_h"] - (travel["road_km"] / SPEED).round(3)).abs().max() < 1e-9   # hours from rounded km
     assert len(pd.read_csv(out / "weather_daily.csv")["weather_code"].unique()) == 3   # unused file excluded
     flights = pd.read_csv(out / "flights.csv", dtype=str, keep_default_na=False)
     assert set(flights["drone_code"]) == {"D1", "D2", sh.NOT_RECORDED}

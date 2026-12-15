@@ -7,10 +7,13 @@ and is copied into ``scenario.json``; none is hard-coded here.
 * Jobs: the farms flown in the month (``flights.csv``), one job per farm.
 * Due date: the farm's planned date from ``plan_vs_actual.csv`` for the chosen
   plan source (the row whose completed date is the farm's flight date). The
-  preferred window is due date +/- ``window_days`` (soft: reported, never used
-  to exclude a job). A farm without such a planned date is not given an invented
+  preferred window is due date +/- ``window_days``. With ``window_start_hard``
+  (student decision, 15 December 2026) the window START is also the job's hard
+  earliest date: no plan may fly a farm before planned date - ``window_days``.
+  The window END stays soft: lateness is penalised and reported, never used to
+  exclude a job. A farm without such a planned date is not given an invented
   date; it is reported and left out.
-* Travel: ``travel_matrix.csv`` (base-to-farm and same-group pairs only, rounded).
+* Travel: ``travel_matrix.csv`` (full BASE/farm matrix, rounded to 5 km).
   Each published pair is used in both directions when ``symmetric_travel`` is set.
   Any pair not published is a missing route, never zero travel.
 * Resources: ``teams`` crews (each with one vehicle) x ``drones`` drones. A
@@ -31,7 +34,7 @@ import pandas as pd
 
 BASE = "BASE"
 WEEKDAYS = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
-REQUIRED_ASSUMPTIONS = ("scenario_id", "month", "plan_source", "window_days", "teams", "drones", "working_weekdays",
+REQUIRED_ASSUMPTIONS = ("scenario_id", "month", "plan_source", "window_days", "window_start_hard", "teams", "drones", "working_weekdays",
                         "working_day", "flying_rate_ha_per_h", "setup_h", "symmetric_travel", "cadence",
                         "cost_rates_lkr", "constraints_included", "constraints_excluded",
                         "cost_categories_included")
@@ -55,6 +58,8 @@ def check_assumptions(a: dict) -> None:
         raise ValueError("teams and drones must be at least 1")
     if float(a["flying_rate_ha_per_h"]) <= 0:
         raise ValueError("flying_rate_ha_per_h must be positive")
+    if not isinstance(a["window_start_hard"], bool):
+        raise ValueError("window_start_hard must be true or false")
     bad = [d for d in a["working_weekdays"] if d not in WEEKDAYS]
     if bad:
         raise ValueError(f"unknown weekday names: {bad}")
@@ -104,7 +109,8 @@ def build_month_scenario(flights: pd.DataFrame, farms: pd.DataFrame, travel_matr
         "job_id": job_id(r.farm_code), "division_id": str(fm.at[r.farm_code, "group_code"]) or "no_group",
         "location_id": r.farm_code, "required_area_ha": f"{ha:g}", "service_duration_min": "", "setup_min": "",
         "planning_due_date": r.planned_date.isoformat(), "preferred_window_start": r.window_start.isoformat(),
-        "preferred_window_end": r.window_end.isoformat(), "hard_earliest_date": "", "hard_latest_date": "",
+        "preferred_window_end": r.window_end.isoformat(),
+        "hard_earliest_date": r.window_start.isoformat() if a["window_start_hard"] else "", "hard_latest_date": "",
         "blocked_dates": "", "access_start": "", "access_end": "", "required_vehicle_type": "",
         "required_equipment_type": "", "required_skills": "", "input_status": "assumption", "provenance": prov}
         for r, ha in zip(jobs.itertuples(), area)]

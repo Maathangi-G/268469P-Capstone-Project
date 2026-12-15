@@ -18,7 +18,7 @@ from agriflight.scheduling.rule_baseline import build_schedule
 
 ASSUMPTIONS = {
     "scenario_id": "FICTION_2030_03_2DRONES", "month": "2030-03", "plan_source": "plan", "window_days": 5,
-    "teams": 2, "drones": 2, "working_weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    "window_start_hard": False, "teams": 2, "drones": 2, "working_weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
     "working_day": {"start": "07:00", "end": "17:00", "break_minutes": 0, "break_after_minutes": 600},
     "flying_rate_ha_per_h": 70, "setup_h": 0.25, "symmetric_travel": True,
     "cadence": {"target_interval_days": 30, "operational_tolerance_days": 5, "proposal_tolerance_days": 5},
@@ -170,3 +170,95 @@ def test_optimizer_warm_start_keeps_the_model(built):
     assert warm.model_size["warm_start"].startswith("baseline hint completed")
     assert warm.stages[0]["objective_value"] == cold.stages[0]["objective_value"] == len(sc.jobs)
     assert summarize_result(warm.result).checks_passed
+
+
+# --- stage 8a: hard window start, lateness metrics, weekly rolling CP-SAT ---------------------------------
+
+def _hard(**changes):
+    a = copy.deepcopy(ASSUMPTIONS)
+    a.update(window_start_hard=True, **changes)
+    return a
+
+
+def _scenario(tmp_path, flights, farms, travel, pva, assumptions):
+    out, meta, _ = build_month_scenario(flights, farms, travel, pva, assumptions)
+    write_scenario(out, meta, tmp_path)
+    return load_scenario(tmp_path)
+
+
+def test_window_start_is_hard_and_end_is_soft(tmp_path):
+    flights, farms, travel, pva = frames()
+    sc = _scenario(tmp_path, flights, farms, travel, pva, _hard())
+    d = sc.jobs["J_Farm_D"]
+    assert d.hard_earliest_date == d.preferred_window_start == date(2030, 3, 7) and d.hard_latest_date is None
+    base = build_schedule(sc)
+    assert all(day >= sc.jobs[j].hard_earliest_date for j, (_, day) in base.assignments.items())
+    manual = manual_result(sc, flights)[0]                          # Farm D flown 5 March: 2 days early
+    v = violations(manual)
+    early = v[v["kind"] == "before_window_start"]
+    assert len(early) == 1 and "J_Farm_D" in early.iloc[0]["detail"]
+    run = summarize_result(manual)
+    hard = run.frames["checks"].set_index("check").loc["hard_constraints"]
+    assert not hard["passed"] and "J_Farm_D: scheduled outside hard dates" in hard["detail"]
+    m = plan_metrics(run, "manual")
+    assert m["jobs before window start (hard)"] == 1 and m["days outside window (sum)"] == 2
+    assert plan_metrics(summarize_result(base), "baseline")["jobs before window start (hard)"] == 0
+    bad = _hard()
+    bad["window_start_hard"] = "yes"
+    with pytest.raises(ValueError, match="window_start_hard"):
+        build_month_scenario(flights, farms, travel, pva, bad)
+
+
+def _busy_month():
+    """Eight whole-day jobs (560 ha each), all planned 6 March 2030, one crew and one drone."""
+    codes = [f"Farm {c}" for c in "ABCDEFGH"]
+    farms = pd.DataFrame({"farm_code": codes, "group_code": ["G01"] * 8, "area_ha": ["560"] * 8})
+    travel = pd.DataFrame([("BASE", c, "base_to_farm", "25", "0.472") for c in codes],
+                          columns=["from_code", "to_code", "pair_type", "road_km", "travel_h"])
+    flights = pd.DataFrame([("2030-03-06", "D1", c) for c in codes], columns=["flight_date", "drone_code", "farm_code"])
+    pva = pd.DataFrame([(c, "plan", "2030-03-06", "2030-03-06") for c in codes],
+                       columns=["farm_code", "plan_source", "planned_date", "completed_date"])
+    return flights, farms, travel, pva
+
+
+def test_lateness_metrics(tmp_path):
+    flights, farms, travel, pva = _busy_month()
+    sc = _scenario(tmp_path, flights, farms, travel, pva, _hard(teams=1, drones=1))
+    base = summarize_result(build_schedule(sc))
+    m = plan_metrics(base, "baseline")
+    assert m["jobs scheduled"] == "8 of 8" and m["jobs before window start (hard)"] == 0
+    # one job a working day from Fri 1 March: 1, 4-8 and 11 March inside (window ends 11 March), 12 March late
+    assert m["jobs after window end (soft, late)"] == 1 and m["lateness days (sum)"] == 1
+
+
+def test_weekly_rolling_carries_jobs_forward_and_fixes_weeks(tmp_path):
+    pytest.importorskip("ortools")
+    from agriflight.scheduling.optimizer import OptimizerConfig
+    from agriflight.scheduling.rolling import optimize_weekly, working_weeks
+    flights, farms, travel, pva = _busy_month()
+    sc = _scenario(tmp_path, flights, farms, travel, pva, _hard(teams=1, drones=1))
+    weeks = working_weeks(sc.horizon)
+    assert [(w[0].day, w[-1].day) for w in weeks] == [(1, 1), (4, 8), (11, 15), (18, 22), (25, 29)]  # 1 Mar = Fri
+    out = optimize_weekly(sc, OptimizerConfig(time_limit_s=10, hint_from_baseline=True))
+    assert [w["jobs_offered"] for w in out.weeks] == [8, 7, 2, 0, 0]       # unscheduled jobs carried forward
+    assert [w["jobs_scheduled"] for w in out.weeks] == [1, 5, 2, 0, 0]
+    assert out.weeks[1]["status_label"] == "optimal_for_stated_model"
+    assert out.weeks[1]["warm_start"].startswith("baseline hint completed")
+    assert out.weeks[3]["status_label"] == "no jobs offered"
+    first = {j for j, (_, d) in out.result.assignments.items() if d == date(2030, 3, 1)}
+    assert len(first) == 1                                                  # week 1 kept as solved (fixed)
+    run = summarize_result(out.result)
+    assert run.checks_passed and len(out.result.assignments) == 8
+    m = plan_metrics(run, "weekly")
+    assert m["jobs before window start (hard)"] == 0 and m["lateness days (sum)"] == 1
+
+
+def test_presolve_off_gives_the_same_stage1_result(built):
+    pytest.importorskip("ortools")
+    from agriflight.scheduling.optimizer import OptimizerConfig, optimize
+    sc = built[0]
+    on = optimize(sc, OptimizerConfig(time_limit_s=20, hint_from_baseline=True))
+    off = optimize(sc, OptimizerConfig(time_limit_s=20, hint_from_baseline=True, presolve=False))
+    assert off.config["presolve"] is False and on.config["presolve"] is True
+    assert off.stages[0]["objective_value"] == on.stages[0]["objective_value"] == len(sc.jobs)
+    assert summarize_result(off.result).checks_passed

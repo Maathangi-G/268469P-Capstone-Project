@@ -21,6 +21,7 @@ data/shareable/*
 data/shareable/scenarios/*
 !data/shareable/scenarios/nov2026/
 !data/shareable/scenarios/nov2026_2drones/
+!data/shareable/scenarios/nov2026_3teams/
 
 # Private package, raw workbooks and archives (anywhere in the tree)
 # NOTE: these patterns also match tracked-looking names, so new modules and

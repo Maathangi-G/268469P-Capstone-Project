@@ -1,12 +1,15 @@
 # Scheduler evaluation on a real month (November 2026, anonymised)
 
-Development stage 8, part A (December 2026).
-- Code: `src/agriflight/scheduling/month_scenario.py` (scenario builder) and
-  `src/agriflight/scheduling/month_eval.py` (manual-plan scoring and comparison).
+Development stage 8, part A (December 2026), revised in stage 8a (15 December 2026) to make the
+comparison fair: hard window start, full travel matrix, weekly CP-SAT and a 3-crew sensitivity row.
+- Code: `src/agriflight/scheduling/month_scenario.py` (scenario builder),
+  `src/agriflight/scheduling/month_eval.py` (manual-plan scoring and comparison) and
+  `src/agriflight/scheduling/rolling.py` (week-by-week CP-SAT).
 - Scripts: `scripts/build_november_scenario.py` and `scripts/evaluate_november.py`.
 - Inputs: `data/shareable/` only, plus the assumptions in
   `examples/scheduling_real_month/nov2026_assumptions.json`.
-- Scenarios: `data/shareable/scenarios/nov2026/` (3 drones) and `nov2026_2drones/`.
+- Scenarios: `data/shareable/scenarios/nov2026/` (2 crews × 3 drones), `nov2026_2drones/` and
+  `nov2026_3teams/` (3 crews × 3 drones, sensitivity).
 - Outputs: `reports/scheduling_nov2026/` (git-ignored).
 
 The results are draft planning comparisons. They are not dispatch authorisation and not a claim of
@@ -20,7 +23,8 @@ model and the same scoring?
 - **Rule baseline:** the existing rule-based scheduler.
 - **CP-SAT:** the existing optimizer.
 
-A second question: could the same work be scheduled with one drone fewer?
+Further questions: could the same work be scheduled with one drone fewer, and what changes with a third
+crew?
 
 ## Scenario (all assumptions are in `scenario.json`)
 
@@ -28,12 +32,12 @@ A second question: could the same work be scheduled with one drone fewer?
 | --- | --- | --- |
 | Jobs | the 92 farms flown in November 2026 (`flights.csv`), one job per farm | data |
 | Due date | the farm's planned date in `plan_vs_actual.csv` (`plan` source; the row completed on the November flight date). All 92 farms have one. | data |
-| Window | due date ± 5 days (the cadence window in the assumptions), **soft**: reported, never used to exclude a job. Windows are not clipped to November. | student assumption |
+| Window | due date ± 5 days (approved planning assumption for the anonymised records). **Start hard:** no plan may fly a farm before due date − 5 days (`hard_earliest_date`). **End soft:** lateness is penalised and reported, never used to exclude a job. Windows are not clipped to November. | student decision, 15 Dec 2026 |
 | Horizon | 1-30 November 2026; Mon-Fri working days (21 days) | student assumption |
 | Field day | 10 h, 07:00-17:00, travel included; no separate break | student assumption |
-| Fleet | 2 crews (each with one vehicle) × 3 drones = 6 crew-drone bundles. Each crew, vehicle and drone is reserved for the whole day, so at most 2 bundles operate per day, on different drones. | student assumption |
+| Fleet | 2 crews (each with one vehicle) × 3 drones = 6 crew-drone bundles. Each crew, vehicle and drone is reserved for the whole day, so at most 2 bundles operate per day, on different drones. Variants: 2 × 2, and 3 × 3 as a sensitivity row. | student assumption |
 | Flying time | area ÷ 70 ha/h + 0.25 h setup per farm | student assumption |
-| Travel | `travel_matrix.csv` (base-to-farm and same-group pairs; road km rounded to 5 km, time to 0.25 h). Each published pair is used in both directions. **Pairs not published are missing routes, never zero.** | data + assumption (symmetry) |
+| Travel | the full `travel_matrix.csv`: every BASE-farm and farm-farm pair (haversine × 1.22, rounded to 5 km; hours = rounded km ÷ 53 km/h). Each pair is used in both directions. | data + assumption (symmetry) |
 | Costs | the shareable data has no cost rates, so every rate is blank: cost is **unknown**, not zero | data |
 | Not modelled | overnight stays, public holidays, weather, pilot leave and crew availability, batteries and fuel range, image processing and client deadlines | - |
 
@@ -51,16 +55,23 @@ All plans are scored by the same independent checker (`checker.py`), the same co
   - **Unrecorded drones:** flights whose drone is `not_recorded` get a drone not otherwise used that
     day.
 
-  Manual routes are timed without the 10 h limit, so overruns are reported, not dropped. Legs between
-  farms of different groups are not in the travel matrix: they stay missing, and the travel totals say
-  how many legs are unknown.
+  Manual routes are timed without the 10 h limit, so overruns are reported, not dropped. Manual
+  flights before a farm's hard window start are kept and listed as breaches. With the full travel
+  matrix every manual leg now has a known distance and time.
 - **Rule baseline:** unchanged (`rule_baseline.py`).
 - **CP-SAT:** unchanged model and objective. In order of priority it:
   1. maximises scheduled jobs;
   2. minimises days outside the window;
   3. minimises travel time.
 
-  It runs with a total budget of 300 s, seed 42 and 1 worker.
+  Two ways of running it:
+  - **CP-SAT month:** the whole month at once, total budget 300 s, seed 42, 1 worker, warm-started.
+    With the full travel matrix this model has about 0.9 million variables, so the evaluation runs
+    it in a child process that is stopped after a wall-clock cap (see Results).
+  - **CP-SAT weekly (rolling horizon):** one Mon-Fri week at a time, 60 s per week, warm-started from
+    the baseline built for that week. A week is offered every unscheduled job whose window has opened
+    (including late jobs carried forward); the routes found are then fixed and the next week solved.
+
   - **Warm start:** a new, optional *warm start* gives stage 1 the baseline's schedule as a solution
     hint. The hint is completed by solving a copy of the model with the baseline's routes fixed. A hint
     adds no constraint and does not change the model or the baseline.
@@ -70,87 +81,104 @@ All plans are scored by the same independent checker (`checker.py`), the same co
 
 ## Results
 
-Run on 15 December 2026: Windows 11, Python 3.14.7, OR-Tools 9.15.6755. The command was
-`python scripts/evaluate_november.py --time-limit 300 --seed 42 --workers 1 --cold-also`.
+Stage 8a run on 15 December 2026: Windows 11, Python 3.14.7, OR-Tools 9.15.6755. The command was
+`python scripts/evaluate_november.py --time-limit 300 --week-limit 60 --month-cap 1200 --seed 42 --workers 1`.
+These results replace the stage 8 part A figures. Those used a soft window start and a travel matrix
+without cross-group legs, so they are not comparable.
 
-### Comparison (3 drones, 2 crews)
+**Solver setting:** CP-SAT presolve is switched off (`OptimizerConfig.presolve=False`, default on). With
+the full matrix, a first run with presolve on returned **no CP-SAT schedule at all**: every whole-month
+and every weekly stage 1 ended UNKNOWN. A probe on week 1 showed why. Presolve took about 43 s before
+the (feasible) baseline hint was even loaded, longer than the time stage 1 gets. With presolve off,
+the hint is loaded in about 2 s. This is a solver setting, not a model change.
 
-| Metric | MANUAL (recorded) | Rule baseline | CP-SAT (warm start) | CP-SAT (cold start) |
+### Comparison: 2 crews × 3 drones (the assumed fleet)
+
+| Metric | MANUAL (recorded) | Rule baseline | CP-SAT month | CP-SAT weekly |
 | --- | --- | --- | --- | --- |
-| Jobs scheduled | 92 of 92 | 92 of 92 | 92 of 92 | 7 of 92 |
-| Jobs inside their window (±5 d) | **91 of 92** | 75 of 92 | 75 of 92 | 7 of 92 |
-| Days outside window (sum) | **9** | 67 | 67 | 0 |
-| Working days used | 16 | 11 | 11 | 3 |
-| Drone-days used | 26 | **21** | **21** | 3 |
-| Travel legs (missing from matrix) | 118 (**20 missing**) | 113 (0) | 113 (0) | 10 (0) |
-| Road km | unknown: 3,985 over the 98 known legs | **3,615** | **3,615** | 245 |
-| Travel hours | unknown: 73.50 over the 98 known legs | **66.00** | **66.00** | 4.75 |
+| Jobs scheduled | 92 of 92 | 92 of 92 | 92 of 92 | 92 of 92 |
+| Jobs before window start (hard) | **0** | 0 | 0 | 0 |
+| Jobs inside window (±5 d) | 91 of 92 | 92 of 92 | 92 of 92 | 92 of 92 |
+| Late jobs (after window end) / lateness days | 1 / 9 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Drone-days used | 26 | 22 | 22 | 22 |
+| Travel legs (missing) | 118 (0) | 114 (0) | 114 (0) | 114 (0) |
+| Road km | **4,145** | 4,330 | 4,330 | 4,330 |
+| Travel hours | **78.2** | 81.7 | 81.7 | 81.7 |
 | Estimated cost | unknown (no cost rates) | unknown | unknown | unknown |
-| Checker: checks failed | route continuity (20), resources (2), working limits (2) | none | none | none |
-| Constraint breaches listed | 20 missing legs, 2 shared resources, 1 overrun | none | none | none |
+| Checker: checks failed | resources (2), working limits (12) | none | none | none |
+| Breaches listed | 6 routes over the 10 h day, 2 shared crews | none | none | none |
 
-**Solver status per stage:**
+### 2 crews × 2 drones
 
-| Run | Stage 1: max jobs | Stage 2: min days outside window | Stage 3: min travel | Overall |
+| Metric | Rule baseline | CP-SAT month | CP-SAT weekly |
+| --- | --- | --- | --- |
+| Jobs scheduled / inside window / late | 92 / 92 / 0 | 92 / 92 / 0 | 92 / 92 / 0 |
+| Drone-days, road km, travel hours | 22, 4,330, 81.7 | 22, 4,330, 81.7 | 22, 4,330, 81.7 |
+| Checker | all pass | all pass | all pass |
+
+No job is lost with one drone fewer. As before, with 2 crews the third drone is never needed.
+
+### Sensitivity: 3 crews × 3 drones
+
+| Metric | MANUAL (recorded) | Rule baseline | CP-SAT month | CP-SAT weekly |
 | --- | --- | --- | --- | --- |
-| 3 drones, warm start | OPTIMAL (92; bound 92) | FEASIBLE (67; bound 0) | FEASIBLE (237,600 s = 66.0 h; bound 16,200 s) | feasible, optimality not established (307 s) |
-| 3 drones, cold start | FEASIBLE (7; bound 92) | OPTIMAL (0, given 7 jobs) | FEASIBLE (17,100 s; bound 0) | feasible, optimality not established (304 s) |
-| 2 drones, warm start | OPTIMAL (92; bound 92) | FEASIBLE (67; bound 0) | FEASIBLE (237,600 s; bound 52,200 s) | feasible, optimality not established (304 s) |
+| Jobs scheduled / inside window / late | 92 / 91 / 1 (9 days) | 92 / 92 / 0 | **no schedule** (see below) | 92 / 92 / 0 |
+| Jobs before window start (hard) | 0 | 0 | - | 0 |
+| Drone-days used | 26 | 24 | - | 24 |
+| Road km / travel hours | 4,145 / 78.2 | 4,590 / 86.6 | - | 4,590 / 86.6 |
+| Breaches listed | 6 routes over the 10 h day | none | - | none |
 
-- **Model size:** 126 team-days, 11,592 job-visit variables and 97,524 arc variables. The baseline
-  hint was completed as OPTIMAL in both warm-start runs.
-- **Budget overrun:** the runs exceeded the 300 s budget slightly, because the hint completion and
-  model building are not counted inside the stage limits.
+With three crews, the manual plan's two shared-crew breaches disappear. Its 6 overruns remain.
 
-### Manual-plan breaches (listed, not hidden)
+### Solver status
 
-| Date | Bundle (reconstructed) | Breach |
-| --- | --- | --- |
-| 2-12 November (10 drone-days) | TEAM1_D2, TEAM2_D3 | 20 legs between farms of different proposed groups; not in the travel matrix, so the time and distance of those legs are unknown |
-| 17 November | TEAM1_D3 | three drones flew; with 2 crews assumed, crew TEAM1 and its vehicle are counted twice (2 breaches). So at least three crews worked that day, which contradicts the 2-crew assumption. |
-| 20 November | TEAM1_D1 | a 7-farm G06 route (the overnight cluster) would return 146 min after the 10 h day. It was probably part of an overnight trip, which the model does not represent. |
+**CP-SAT month** (300 s budget, warm start):
 
-Reconstruction notes:
-- 14 flights had no recorded drone (17-20 November) and were given D1 or D3.
-- On one day (17 November) more routes flew than the 2 assumed crews.
+| Fleet | Model | Stage 1: max jobs | Stage 2: min days outside window | Stage 3: min travel | Overall |
+| --- | --- | --- | --- | --- | --- |
+| 2 crews × 3 drones | 126 team-days, 816,372 arcs | OPTIMAL (92) | OPTIMAL (0) | UNKNOWN (stage 2 solution kept) | feasible, optimality not established (329 s) |
+| 2 crews × 2 drones | 84 team-days, 544,248 arcs | OPTIMAL (92) | OPTIMAL (0) | FEASIBLE (294,123 s = 81.7 h; bound 29,192 s) | feasible, optimality not established (332 s) |
+| 3 crews × 3 drones | 189 team-days, 1,224,558 arcs | UNKNOWN | not run | not run | **no solution within limits**; the baseline-hint completion itself ended UNKNOWN |
 
-### 2-drone variant
+**CP-SAT weekly** (60 s per week, warm start from that week's baseline, earlier weeks fixed):
 
-- **Jobs lost:** none. With 2 drones, the baseline and CP-SAT schedule all 92 jobs. That is **0 jobs
-  that become unschedulable**, with the same window, drone-day and travel figures as with 3 drones.
-- **Why:** with 2 crews the third drone is never used, even in the 3-drone runs. The baseline used
-  only TEAM1_D1 and TEAM2_D2. Under these assumptions, crews, not drones, are the binding resource.
-- **What it does not show:** the result does not show that the company could drop a drone. The
-  records show three drones flying on 17 November, and the model leaves out holidays, weather, leave,
-  maintenance and overnight trips. These are exactly the things a spare drone covers.
+| Fleet | Week | Jobs offered | Scheduled | Stage 1 / 2 / 3 | Status |
+| --- | --- | --- | --- | --- | --- |
+| 2 × 3 | 2-6 Nov | 61 | 47 | FEASIBLE / OPTIMAL / FEASIBLE | feasible, optimality not established |
+| 2 × 3 | 9-13 Nov | 43 | 42 | FEASIBLE / OPTIMAL / FEASIBLE | feasible, optimality not established |
+| 2 × 3 | 16-20 Nov | 3 | 3 | OPTIMAL / OPTIMAL / OPTIMAL | optimal for the stated model |
+| 2 × 3 | 23-27 Nov, 30 Nov | 0 | 0 | - | no jobs offered |
+| 2 × 2 | 2-6 / 9-13 / 16-20 Nov | 61 / 43 / 3 | 47 / 42 / 3 | as for 2 × 3 | as for 2 × 3 |
+| 3 × 3 | 2-6 Nov | 61 | 61 | OPTIMAL / OPTIMAL / FEASIBLE | feasible, optimality not established |
+| 3 × 3 | 9-13 Nov | 29 | 29 | OPTIMAL / OPTIMAL / FEASIBLE | feasible, optimality not established |
+| 3 × 3 | 16-20 Nov | 2 | 2 | OPTIMAL / OPTIMAL / OPTIMAL | optimal for the stated model |
+
+Every warm-start hint was completed as OPTIMAL, except the 3-crew whole month. Weekly run times were
+125-128 s per fleet in total.
 
 ### Interpretation
 
-- **Capacity:** under the stated assumptions, November's 92 farms fit into 11 working days and
-  21 drone-days for 2 crews. The records used 16 days and 26 drone-days. This is consistent with the
-  low utilisation found in stage 6. It is a statement about the model, not proof that the month
-  could have been flown that way.
-- **Windows:** the manual plan kept 91 of 92 farms inside ±5 days of their planned date. The model
-  plans kept 75. The baseline's rule (earliest due date, fill each day) flies everything by
-  16 November, so 17 farms are flown **early**, none late. The planned dates were set by the same
-  planners, so the manual plan has an in-built advantage on this metric.
-- **Travel:**
-  - **Model plans:** 3,615 km and 66 h, all legs known.
-  - **Manual plan:** its 98 known legs alone already total 3,985 km and 73.5 h, and 20 legs are
-    unknown. That figure uses a reconstructed (nearest-neighbour) stop order, so the true manual
-    figure could be higher or lower.
-  - **Fairness:** the model plans can only chain farms of the same proposed group. The manual plan
-    also includes an overnight G06 trip, which the model would split into day trips.
-- **CP-SAT:**
-  - **Warm start:** stage 1 proved that all 92 jobs can be scheduled. It did not improve the window
-    objective within the budget: it returned the baseline's dates, and differs only in which of the
-    two crews takes 11 jobs on the same day.
-  - **Cold start:** it found only 7 jobs.
-  - **Conclusion:** the optimizer in its current form does not scale to a full month within 5
-    minutes on one worker. No optimisation advantage is claimed. A month-level model needs
-    decomposition, for example by week or by group, or a longer budget.
+- **Hard window start:** no manual flight broke it (0 of 92). The planners never flew a farm more than
+  5 days before its planned date. With the start hard, the model plans no longer fly farms early, so
+  all three model plans keep **92 of 92** farms in the window (75 under the old soft start). The
+  manual plan keeps 91, with one farm 9 days late.
+- **Travel, now known for every plan:** the manual plan travels **less** than the model plans: 4,145 km
+  and 78.2 h against 4,330 km and 81.7 h (−4%). It uses that in fewer, longer days that mix farm
+  groups. Six of its routes exceed the 10 h field day, which the model plans are not allowed to do.
+  The model plans use 22 drone-days against 26.
+- **Optimizer:** in every case where CP-SAT returned a schedule, it was **identical to the rule
+  baseline**: the same day, crew-drone pair and stop order for all 92 jobs. Stages 1 and 2 proved
+  that 92 jobs and 0 days outside the window are the best possible. Stage 3 (travel) did not improve
+  on the baseline within the budget; its lower bound (for 2 drones) is far below the incumbent, so
+  whether shorter routes exist is **not established**. No optimisation advantage is claimed.
+- **Weekly vs month:** the weekly solve gives the same plan in about 2 minutes, against about
+  5.5 minutes for the whole month. It also returns a plan for 3 crews, where the whole month found
+  none. Each week is small enough for the hint to load; the 3-crew month model (1.2 million arcs) is
+  not.
+- **Crews and drones:** with 2 crews, 2 drones suffice under these assumptions. A third crew adds
+  drone-days (24) and travel (4,590 km), because the baseline fills each day with all available crews.
+  It does not improve any window metric, which is already at its best.
 - **Cost:** no comparison is possible without cost rates.
-
 
 ## Limitations
 
@@ -164,18 +192,24 @@ Reconstruction notes:
 - **Not modelled:** public holidays (November 2026 has at least one public holiday in Sri Lanka),
   weather, pilot leave and overnight trips. The G06 cluster is planned as an overnight trip in the
   proposed groups.
-- **Travel:** the matrix has only base-to-farm and same-group pairs, rounded to 5 km / 0.25 h. Some
-  same-group legs are therefore 0 h, which understates short hops. Manual days that mix groups have
-  unknown legs. The model plans cannot mix groups within a route, except through the base on separate
-  days.
+- **Travel:** distances are straight-line × 1.22 at 53 km/h, rounded to 5 km. Farms within about 2 km
+  of each other get 0 km / 0 h legs, which understates short hops. The full matrix (student decision,
+  15 December 2026) allows approximate reconstruction of relative farm positions; rounding is the
+  mitigation.
 - **Reconstructed manual details:** stop order, crew assignment and some drone assignments are
   reconstructed, so the manual travel and overrun figures are approximate.
 - **Costs:** no cost rates are available in the shareable data, so no cost comparison is possible.
 - **Due dates:** they come from the plan-source planned dates, which were made by the same planners.
-  They are not independently approved service due dates. The ±5-day window is the cadence window from
-  the assumptions; it is not confirmed as a contractual rule.
+  They are not independently approved service due dates. The ±5-day window with a hard start is an
+  approved planning assumption for the anonymised records (student decision, 15 December 2026); it is
+  not confirmed as a contractual rule.
+- **Weekly horizon:** each week is solved without knowledge of later weeks, and earlier weeks are never
+  revised. A whole-month optimum could differ.
 - **Fleet assumption:** the 2-crew assumption is the binding resource. With 2 crews, a third drone
   cannot add capacity in this model. The 2-drone variant tests the fleet under that assumption only.
-- **Solver:** a FEASIBLE stage is not proven optimal, and UNKNOWN is not infeasible. The budget is wall-clock
+  The 3-crew row is a sensitivity case, not an approved fleet. On 17 November the records show three
+  flights on one day (drones D1 and D2 and one with no drone recorded), so at least three crews flew.
+- **Solver:** a FEASIBLE stage is not proven optimal, and UNKNOWN is not infeasible. Presolve is off in
+  this evaluation (see Results); with it on, no CP-SAT schedule was returned in the budget. The budget is wall-clock
   time, so even with 1 worker and a fixed seed, a slower or faster machine (or a different budget)
   can stop the search at a different point and give a different plan.

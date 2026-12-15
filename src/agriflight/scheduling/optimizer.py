@@ -82,6 +82,7 @@ class OptimizerConfig:
     num_workers: int = 1
     fallback_to_baseline: bool = False
     hint_from_baseline: bool = False
+    presolve: bool = True  # CP-SAT presolve; off loads a warm-start hint on large dense models in seconds
 
 
 @dataclass
@@ -261,6 +262,7 @@ class _Model:
         solver.parameters.max_time_in_seconds = max(0.01, time_limit)
         solver.parameters.num_workers = cfg.num_workers
         solver.parameters.random_seed = cfg.random_seed
+        solver.parameters.cp_model_presolve = cfg.presolve
         self.m.clear_objective()
         (self.m.maximize if maximize else self.m.minimize)(self.obj[stage])
         self.m.clear_hints()
@@ -309,6 +311,7 @@ def complete_baseline_hint(scenario: Scenario, result: ScheduleResult, cfg: Opti
     solver.parameters.max_time_in_seconds = max(0.01, time_limit)
     solver.parameters.num_workers = cfg.num_workers
     solver.parameters.random_seed = cfg.random_seed
+    solver.parameters.cp_model_presolve = cfg.presolve
     name = solver.status_name(solver.solve(copy.m))
     if name not in ("OPTIMAL", "FEASIBLE"):
         return None, name

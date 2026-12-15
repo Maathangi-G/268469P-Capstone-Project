@@ -4,6 +4,7 @@
   "month": "2026-11",
   "plan_source": "plan",
   "window_days": 5,
+  "window_start_hard": true,
   "teams": 2,
   "drones": 3,
   "working_weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
@@ -15,7 +16,7 @@
     "target_interval_days": 30,
     "operational_tolerance_days": 5,
     "proposal_tolerance_days": 5,
-    "preferred_windows": "soft; planned date +/- 5 days (the cadence window in the assumptions); reported, never used to exclude a job. No separate proposal tolerance was specified, so it equals the operational one."
+    "preferred_windows": "planned date +/- 5 days (approved planning assumption for anonymised records). Window START is hard (no job before planned date - 5 days; student decision 15 December 2026); window END is soft (lateness penalised and reported, never used to exclude a job). No separate proposal tolerance was specified, so it equals the operational one."
   },
   "cost_rates_lkr": {"trip": null, "vehicle_day": null, "distance_km": null, "fuel_km": null,
                      "personnel_person_day": null, "allowance_person_day": null},
@@ -23,7 +24,8 @@
     "2 crews x 3 drones; a bundle is one crew with one drone; whole-day exclusivity of crews, vehicles and drones",
     "Mon-Fri working days, 10 h field day (07:00-17:00) including travel; no separate break",
     "flying time = area / 70 ha/h + 0.25 h setup per farm",
-    "directed travel matrix from travel_matrix.csv, published pairs used in both directions (missing = no route)",
+    "directed travel matrix from the full travel_matrix.csv (rounded to 5 km; hours = rounded km / 53), each pair used in both directions",
+    "hard earliest date = planned date - 5 days (window start); window end soft",
     "return to base daily"
   ],
   "constraints_excluded": [
@@ -33,9 +35,9 @@
     "pilot leave and crew availability",
     "battery, charging and fuel range",
     "image processing and client deadlines",
-    "travel between farms of different proposed groups (not published: missing, never zero)"
+    "road conditions beyond the 1.22 road factor and 53 km/h average speed"
   ],
   "cost_categories_included": ["trip", "vehicle_day", "distance_km", "fuel_km", "personnel_person_day",
                                "allowance_person_day"],
-  "notes": "Derived from the anonymised shareable dataset only. Draft planning comparison, not dispatch authorisation. Travel times and distances are rounded (5 km / 0.25 h), so some same-group legs are 0 h."
+  "notes": "Derived from the anonymised shareable dataset only. Draft planning comparison, not dispatch authorisation. Travel distances are rounded to 5 km and hours derived from them, so farms within about 2 km of each other have 0 km / 0 h legs."
 }

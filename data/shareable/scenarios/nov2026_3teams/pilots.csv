@@ -1,0 +1,4 @@
+pilot_id,skills,input_status,provenance
+TEAM1,,assumption,derived from data/shareable by scripts/build_november_scenario.py (SHAREABLE_NOV2026_3DRONES_3TEAMS)
+TEAM2,,assumption,derived from data/shareable by scripts/build_november_scenario.py (SHAREABLE_NOV2026_3DRONES_3TEAMS)
+TEAM3,,assumption,derived from data/shareable by scripts/build_november_scenario.py (SHAREABLE_NOV2026_3DRONES_3TEAMS)

@@ -243,6 +243,21 @@ Details: [scheduling_real_month.md](scheduling_real_month.md).
 Automated results (Windows 11, Python 3.14.7): **306 passed, 0 failed, 0 skipped** (298 before, plus 8
 tests).
 
+## Development stage 8a - fair November comparison (15 December 2026; commit approved by the student on 15 December 2026)
+
+Details: [scheduling_real_month.md](scheduling_real_month.md). Supersedes the part A results above.
+
+| Kind | Status |
+| --- | --- |
+| Window | Start hard (planned date − 5 d is `hard_earliest_date`), end soft (lateness penalised and reported), for the baseline, CP-SAT and the scoring of the manual plan. Manual flights before the hard start: 0. |
+| Travel | Full BASE/farm matrix in `data/shareable/travel_matrix.csv` (4,278 pairs; haversine × 1.22, 53 km/h; km rounded to 5, hours from the rounded km). Student decision: rounding is the mitigation for approximate position reconstruction. Every plan's travel is now known. Stage 6 and 7 outputs are byte-identical after the rebuild. |
+| CP-SAT | New weekly rolling horizon (`scheduling.rolling`, 60 s per week) and a presolve switch (off for this evaluation; with presolve on, no CP-SAT schedule was returned). |
+| Result (2 crews × 3 drones) | Manual 91 of 92 in window (1 farm 9 days late), 26 drone-days, 4,145 km / 78.2 h, 6 routes over 10 h, 2 shared crews. Baseline, CP-SAT month and CP-SAT weekly: 92 of 92 in window, 22 drone-days, 4,330 km / 81.7 h, no breaches. Cost unknown. |
+| CP-SAT outcome | Every CP-SAT plan returned is identical to the baseline (same day, crew-drone pair and stop order). Stages 1-2 proved optimal; stage 3 (travel) not improved and not proven. 3 crews: the whole-month model (1.2 M arcs) found no solution; the weekly solve did. No optimisation advantage is claimed. |
+| Variants | 2 drones: no job lost. 3 crews (sensitivity): baseline and weekly 24 drone-days, 4,590 km. |
+
+Automated results (Windows 11, Python 3.14.7): see the AI assistance log, Session 14.
+
 ## Next implementation milestone (planned)
 
 1. Local-only adapter from the private staging tables to a reviewed schema,

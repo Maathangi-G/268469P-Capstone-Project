@@ -193,15 +193,10 @@ def main(argv: list[str] | None = None) -> int:
         farm_rows.append(row)
     farms = pd.DataFrame(farm_rows)
 
-    travel = [{"from_code": "BASE", "to_code": c, "pair_type": "base_to_farm",
-               "road_km": sh.round_to(sh.road_leg(base_lat, base_lon, *exact[c], factor, speed)[0], sh.ROAD_KM_STEP),
-               "travel_h": sh.round_to(sh.road_leg(base_lat, base_lon, *exact[c], factor, speed)[1], sh.TRAVEL_H_STEP)}
-              for c in farms.loc[farms["in_route_model"], "farm_code"]]
-    groups = farms[farms["in_route_model"]].groupby("group_code")["farm_code"].apply(list).to_dict()
-    for _, a, b in sh.same_group_pairs(groups):
-        km, hours = sh.road_leg(*exact[a], *exact[b], factor, speed)
-        travel.append({"from_code": a, "to_code": b, "pair_type": "same_group",
-                       "road_km": sh.round_to(km, sh.ROAD_KM_STEP), "travel_h": sh.round_to(hours, sh.TRAVEL_H_STEP)})
+    # Full matrix (student decision, 15 December 2026); hours are derived from the rounded km.
+    groups_of = dict(zip(farms["farm_code"], farms["group_code"]))
+    travel = sh.full_travel_rows((base_lat, base_lon), exact, groups_of, factor, speed)
+    print(f"Road distance factor {factor}, average road speed {speed} km/h (workbook Assumptions)")
 
     # --- flights, plan vs actual, weather ------------------------------------------------------
     flights = pd.DataFrame({

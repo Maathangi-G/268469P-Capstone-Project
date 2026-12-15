@@ -1,0 +1,4 @@
+vehicle_id,vehicle_type,input_status,provenance
+VEH_TEAM1,unspecified,assumption,derived from data/shareable by scripts/build_november_scenario.py (SHAREABLE_NOV2026_3DRONES_3TEAMS)
+VEH_TEAM2,unspecified,assumption,derived from data/shareable by scripts/build_november_scenario.py (SHAREABLE_NOV2026_3DRONES_3TEAMS)
+VEH_TEAM3,unspecified,assumption,derived from data/shareable by scripts/build_november_scenario.py (SHAREABLE_NOV2026_3DRONES_3TEAMS)

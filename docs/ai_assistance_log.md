@@ -706,3 +706,61 @@ trailer. Published history is not rewritten to remove it.
 - 2026-12-15: the student **approved committing and pushing** part A, limited to the 33 listed files
   (the student replied "ok" to the approval request).
 - Not stated by the student: a code review, or a check of the comparison results.
+
+## 2026-12-15 - Session 14: stage 8a, fair November comparison (Claude Code)
+
+### Student request
+- Make the November comparison fair before the dashboard (part B still waits):
+  - window START hard (no job before planned date − 5 days), window END soft (lateness penalised and
+    reported), for the baseline, CP-SAT and the scoring of the manual plan;
+  - a FULL farm × farm (+ BASE) road matrix from the exact private coordinates (haversine × 1.22,
+    53 km/h), km rounded to 5, hours from the rounded km. The student decided that a full matrix may be
+    published, with rounding as the mitigation against approximate position reconstruction;
+  - a weekly (Mon-Fri) rolling-horizon CP-SAT option, 60 s per week, warm-started from that week's
+    baseline, carrying unscheduled and late jobs forward and fixing earlier weeks;
+  - rerun MANUAL vs baseline vs CP-SAT (month and weekly) for 2 crews × 3 drones and 2 × 2, plus a
+    3-crew sensitivity row;
+  - update CLAUDE.md (shareable scenarios may be committed; ±5 days is an approved planning assumption
+    for the anonymised records), the scheduling docs and this log.
+
+### AI work (Claude Code, Claude Opus 5.5)
+- `shareable.full_travel_rows` and `hours_from_km`; the builder now writes the full matrix (4,278
+  pairs: 92 base-to-farm, 295 same-group, 3,891 other farm pairs; 29 pairs round to 0 km). The private
+  sources were read in place; the key stayed outside the repository. Only `travel_matrix.csv` changed.
+- `month_scenario`: new required assumption `window_start_hard`; when true, the window start is written
+  as `hard_earliest_date`. The 3-crew variant `nov2026_3teams` is built by the same script.
+- `month_eval`: new metrics (jobs before window start, late jobs, lateness days) and a
+  `before_window_start` breach.
+- `scheduling.rolling.optimize_weekly` (new) and an `OptimizerConfig.presolve` switch (default on).
+- `evaluate_november.py` rewritten for three fleets; the whole-month solve runs in a child process with
+  a wall-clock cap; the cold-start run was dropped as requested.
+- Problems found and reported, not hidden:
+  - the full matrix makes the CP-SAT model dense (about 0.8 million arc variables for the month; 1.2
+    million with 3 crews). A first full run returned no CP-SAT schedule at all: presolve took about 43 s
+    on one week before the warm-start hint was loaded. Presolve was then switched off for this
+    evaluation (a solver setting, not a model change), and the run repeated;
+  - every CP-SAT plan returned is identical to the rule baseline; travel (stage 3) was not improved and
+    not proven optimal; the 3-crew whole-month solve found no solution;
+  - 17 November has three flights by drones D1, D2 and one not recorded, not three recorded drones.
+- Decisions not specified by the student, stated in the docs: a week is offered only jobs whose hard
+  dates allow one of its days; presolve off for the evaluation; a 1,200 s wall-clock cap on the
+  whole-month solve; the 3-crew scenario id suffix.
+
+### AI verification (performed by the assistant, not the student)
+- Tests on the committed state plus only this change set (a scratch copy of HEAD with these files):
+  311 passed, 0 failed, 0 skipped (306 before, plus 5 test functions with fictional fixtures; builder
+  assertions updated for the full matrix). In the working tree, together with the uncommitted part B
+  files, 315 passed (one run took 26 min 47 s with other processes running; a repeat took 2 min 7 s).
+- Stage 6 utilisation (plan and tracker sources) and stage 7 prediction outputs are byte-identical
+  before and after the rebuild. Neither reads `travel_matrix.csv`; prediction uses `farms.csv` base
+  distances, which did not change.
+- All three scenarios load through the contract with 92 jobs and no input warnings; every model plan
+  passes every independent check; the itineraries were compared job by job with the baseline.
+- Privacy scan of the changed files: no real names, no short-ID hits (only "PDF", already in the
+  README), coordinates with at most 1 decimal place; the token matches are common English words in
+  labels and code (for example "data", "farm", and "factory" from Python's `default_factory`).
+
+### Student actions
+- 2026-12-15: the student **approved committing and pushing** stage 8a, limited to the 35 listed files
+  (the student replied "ok" to the approval request).
+- Not stated by the student: a code review, or a check of the comparison results.

@@ -164,6 +164,15 @@ Further rules:
   - **Why it was added:** on the 92-job November 2026 scenario, a cold start found only 7 jobs in
     300 s. See [scheduling_real_month.md](scheduling_real_month.md).
   - **Not the default:** the fictional-scenario results above were produced without it.
+- **Presolve switch** (stage 8a, `presolve=True` by default): `presolve=False` turns off CP-SAT presolve.
+  On the November scenarios with the full travel matrix, presolve took about 43 s on one week before the
+  warm-start hint was loaded, and no schedule was returned. With it off the hint loads in about 2 s.
+  It is a solver setting only; the model is unchanged.
+- **Rolling horizon** (stage 8a, `scheduling.rolling.optimize_weekly`): solves one Mon-Fri week at a
+  time with the same three stages. Each week is offered every unscheduled job whose hard dates allow a
+  day of that week (late jobs carry forward), warm-started from the baseline for that week. Earlier
+  weeks are fixed. `time_limit_s` is the budget per week. The status of every stage of every week is
+  reported, and a week with no solver solution schedules nothing (no fallback).
 
 ## Scenarios (defined before evaluation)
 

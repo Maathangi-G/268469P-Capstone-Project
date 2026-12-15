@@ -24,7 +24,14 @@ AgriFlight AI capstone (G. Maathangi, 268469P). Public GitHub repository.
   no base-town name. The real-name key and tie-break salt live only in
   `..\Analysis_Private\shareable_key\`, never in the repository.
 - Coordinates are published at 1 decimal place at most. Distances come from exact coordinates, rounded
-  to 5 km / 0.25 h. Only base-to-farm and same-group pairs are published (no full pairwise matrix).
+  to 5 km; travel-matrix hours are derived from the rounded km (per-farm base hours in `farms.csv` keep
+  0.25 h rounding).
+- Full BASE/farm travel matrix (student decision, 15 December 2026): every pair is published. A full
+  matrix allows approximate reconstruction of relative positions; the 5 km rounding is the accepted
+  mitigation. Do not publish finer distances or times.
+- Scheduling scenarios derived only from `data/shareable/` (built by `scripts/build_november_scenario.py`
+  into `data/shareable/scenarios/`) may be committed (student decision, 15 December 2026). Their
+  scheduler outputs (`reports/`) stay outside Git.
 - Do not link these farms to the integrated dataset's pseudonymised IDs by matching areas, dates or any
   other quasi-identifier.
 - Before any commit that touches `data/shareable/`, rerun the privacy scan (every real name, name
@@ -54,7 +61,9 @@ AgriFlight AI capstone (G. Maathangi, 268469P). Public GitHub repository.
   is unavailable; blank cost rates are unknown (never zero).
 - Planning due dates must be explicit approved inputs - never derived from
   `last_recorded_capture_date`. Do not change `scheduler_ready` flags in the dataset.
-- Real scenarios and their outputs stay outside Git and outside the dataset package.
+- Scenarios built from the private (non-anonymised) data, and all scheduler outputs, stay outside Git
+  and outside the dataset package. Scenarios derived from the anonymised shareable data are the exception
+  above.
 - Results are drafts, not dispatch authorisation; no optimisation superiority is claimed.
 - Optimizer (milestone 5): same rules as the baseline; never change the baseline's decisions to flatter
   the comparison; report solver status per stage honestly (UNKNOWN is not infeasible; FEASIBLE is not
@@ -83,8 +92,10 @@ AgriFlight AI capstone (G. Maathangi, 268469P). Public GitHub repository.
   scheduling improvements.
 - Planned visits, capture observations, trial visits and completed services
   are different things; do not merge or relabel them.
-- The 30-day +/-5-day cadence is recorded policy only; do not apply it to real
-  records until the service periods, anchor date and completion rule are confirmed.
+- The 30-day +/-5-day cadence is an approved planning assumption for the ANONYMISED records (student
+  decision, 15 December 2026): planned date +/- 5 days, window start hard, window end soft (lateness
+  penalised and reported). For the private integrated dataset it remains recorded policy only; do not
+  apply it there until the service periods, anchor date and completion rule are confirmed.
 - `monitoring_interval_days` from the earlier prepared dataset is elapsed days,
   not a contractual interval; do not use it as a target.
 - Blank does not mean missed, cancelled or zero.

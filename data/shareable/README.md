@@ -24,7 +24,7 @@ them instead. Codes are stable between rebuilds because the tie-break salt is ke
 | `flights.csv` | 827 | one farm flown by one drone on one date |
 | `plan_vs_actual.csv` | 1,285 | one completed flight matched to its planned date (796 tracker, 489 plan) |
 | `weather_daily.csv` | 32,160 | one weather location on one day (96 locations x 335 days, 1 Jan-1 Dec 2026) |
-| `travel_matrix.csv` | 387 | one road leg: 92 base-to-farm and 295 same-group farm pairs |
+| `travel_matrix.csv` | 4,278 | one road leg: 92 base-to-farm and 4,186 farm-to-farm pairs (295 of them within a group) |
 | `farm_groups.csv` | 18 | one proposed farm group (one drone team's trip) |
 | `group_schedule_draft.csv` | 54 | one group in one draft scheduling scenario (3 scenarios x 18 groups) |
 
@@ -76,8 +76,15 @@ The values are daily gridded estimates from Visual Crossing, as downloaded. They
 measurements.
 
 ### travel_matrix.csv
-`from_code`, `to_code` (`BASE` or a farm code), `pair_type` (`base_to_farm` or `same_group`), `road_km`
-(rounded to 5 km), `travel_h` (rounded to 0.25 h). Pairs are symmetric and listed once.
+`from_code`, `to_code` (`BASE` or a farm code), `pair_type` (`base_to_farm`, `same_group` or
+`farm_to_farm`), `road_km` (rounded to 5 km), `travel_h` (= rounded `road_km` / 53, to 3 decimals; it
+adds no information beyond the rounded km). Pairs are symmetric and listed once. The matrix covers every
+pair of the 92 located farms plus BASE. 29 farm pairs round to 0 km (farms within about 2 km of each
+other). Farms without coordinates (`in_route_model` False) have no legs.
+
+`farms.csv` keeps its own per-farm `road_km_one_way` / `travel_h_one_way`, with hours rounded to 0.25 h.
+They can differ slightly from the matrix's derived hours. The stage-7 prediction features use the
+`farms.csv` values; the scheduling scenarios use the matrix.
 
 The method:
 - distance = straight-line (haversine) km × 1.22 road factor;
@@ -130,9 +137,13 @@ plan.** Public holidays other than 25 December are not blocked.
   therefore don't follow alphabetical order. Weather codes follow farm-code order, not file names.
 - **Coordinates:** rounded to 1 decimal place (about 11 km).
 - **Distances:**
-  - They are computed from the exact coordinates, then rounded to 5 km and 0.25 h.
-  - Only base-to-farm and same-group pairs are published. A full pairwise matrix would let exact
-    positions be rebuilt.
+  - They are computed from the exact coordinates, then rounded to 5 km. Matrix hours are derived from
+    the rounded km.
+  - **Full matrix (student decision, 15 December 2026):** every base-to-farm and farm-to-farm pair is
+    published, so every scheduling plan can be costed. A full distance matrix allows approximate
+    reconstruction of the farms' relative positions (for example by multidimensional scaling). The
+    mitigation is the 5 km rounding, together with 1-decimal coordinates and codes instead of names.
+    Earlier versions published only base-to-farm and same-group pairs.
 - **Weather columns:** division IDs, division names and coordinates are dropped.
 - **Unused weather files:** 7 files for farms that haven't been flown are excluded.
 - **Privacy scan:** every published file was scanned for every real name, name fragment (4 or more

@@ -10,10 +10,12 @@ Anonymisation rules:
 * farm codes follow first-flight date, ties broken by a salted hash, so codes
   do not follow alphabetical names (the salt stays with the private key);
 * published coordinates are rounded to 1 decimal place (about 11 km);
-* distances are computed from exact coordinates and then rounded coarsely
-  (``ROAD_KM_STEP`` and ``TRAVEL_H_STEP``); only BASE-to-farm and
-  same-group pairs are published, so pairwise distances cannot be used to
-  reconstruct exact positions;
+* distances are computed from exact coordinates and then rounded coarsely;
+  the travel matrix covers every BASE-farm and farm-farm pair (student
+  decision, 15 December 2026). A full matrix allows approximate
+  reconstruction of relative positions; rounding km to ``ROAD_KM_STEP``
+  (hours derived from the rounded km) is the mitigation. Per-farm base
+  hours in ``farms.csv`` keep ``TRAVEL_H_STEP`` rounding;
 * the real-name-to-code key is written only outside the repository.
 """
 
@@ -124,6 +126,35 @@ def map_route(route: str, codes: Mapping[str, str]) -> list[str]:
     if unknown:
         raise KeyError(f"{len(unknown)} route stop(s) have no code")
     return [codes[n] for n in names]
+
+
+def hours_from_km(km_rounded: float, speed_kmh: float) -> float:
+    """Travel hours derived from an already-rounded distance (adds no information beyond the km)."""
+    if speed_kmh <= 0:
+        raise ValueError("speed_kmh must be positive")
+    return round(km_rounded / speed_kmh, 3)
+
+
+def full_travel_rows(base: tuple[float, float], exact: Mapping[str, tuple[float, float]],
+                     group_of: Mapping[str, str], road_factor: float, speed_kmh: float) -> list[dict]:
+    """Every BASE-farm and farm-farm pair once (sorted codes): km rounded to ROAD_KM_STEP, hours from that km.
+
+    Student decision (15 December 2026): a full matrix is published. It allows approximate reconstruction
+    of relative farm positions; rounding to ROAD_KM_STEP is the mitigation.
+    """
+    rows = []
+    codes = sorted(exact)
+    for c in codes:
+        km = round_to(road_leg(*base, *exact[c], road_factor, speed_kmh)[0], ROAD_KM_STEP)
+        rows.append({"from_code": "BASE", "to_code": c, "pair_type": "base_to_farm", "road_km": km,
+                     "travel_h": hours_from_km(km, speed_kmh)})
+    for i, a in enumerate(codes):
+        for b in codes[i + 1:]:
+            km = round_to(road_leg(*exact[a], *exact[b], road_factor, speed_kmh)[0], ROAD_KM_STEP)
+            same = group_of.get(a) and group_of.get(a) == group_of.get(b)
+            rows.append({"from_code": a, "to_code": b, "pair_type": "same_group" if same else "farm_to_farm",
+                         "road_km": km, "travel_h": hours_from_km(km, speed_kmh)})
+    return rows
 
 
 def same_group_pairs(groups: Mapping[str, Iterable[str]]) -> list[tuple[str, str, str]]:
