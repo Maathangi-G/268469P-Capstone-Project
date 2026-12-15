@@ -21,6 +21,9 @@ optimizer = ["ortools>=9.15,<9.16"]
 # Reading the private analysis workbook (run_utilisation.py, build_shareable_dataset.py);
 # tested with openpyxl 3.1.5. Not needed to run from data/shareable/.
 utilisation = ["openpyxl>=3.1,<4"]
+# Late-flight prediction (scripts/run_prediction.py); pinned for reproducible metrics.
+# Tested with scikit-learn 1.10.0, numpy 2.5.5, scipy 1.18.1 on Python 3.14.7.
+ml = ["scikit-learn==1.10.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -88,7 +88,7 @@ def daily_fleet(flights: pd.DataFrame, a: FleetAssumptions,
     """One row per calendar day: drones flying and hectares flown."""
     days = pd.DataFrame({"date": pd.date_range(pd.Timestamp(start), pd.Timestamp(end), freq="D")})
     days["month"] = days["date"].dt.to_period("M").dt.to_timestamp()
-    days["is_working_day"] = days["date"].dt.dayofweek < 5
+    days["is_working_day"] = days["date"].dt.day_of_week < 5
     per_day = flights.groupby("flight_date").agg(
         drones_flying=("drone_id", "nunique"), flights=("unit_id", "size"),
         ha_flown=("area_ha", "sum")).reset_index().rename(columns={"flight_date": "date"})

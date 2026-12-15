@@ -132,7 +132,7 @@ def daily_fleet_flyability(flagged: pd.DataFrame, rule: FlyabilityRule,
     """
     days = pd.DataFrame({"date": pd.date_range(pd.Timestamp(start), pd.Timestamp(end), freq="D")})
     days["month"] = days["date"].dt.to_period("M").dt.to_timestamp()
-    days["is_working_day"] = days["date"].dt.dayofweek < 5
+    days["is_working_day"] = days["date"].dt.day_of_week < 5
 
     known = flagged[flagged["flyable"].notna()].copy()
     known["flyable_int"] = known["flyable"].astype(bool).astype(int)

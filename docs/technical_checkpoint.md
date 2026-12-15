@@ -199,6 +199,22 @@ The student decided to publish an anonymised derivative of the operational data.
 Automated results (Windows 11, Python 3.14.7): **281 passed, 0 failed, 0 skipped** (253 before, plus 28
 new builder tests), with 9 pandas `dayofweek` deprecation warnings.
 
+## Development stage 7 - late-flight prediction (14 December 2026; in progress)
+
+Details: [late_flight_prediction.md](late_flight_prediction.md).
+
+| Kind | Status |
+| --- | --- |
+| Implemented | `agriflight.prediction` (a leakage-free modelling table; time-ordered split; B0 majority, B1 weather rule, M1 logistic regression, M2 histogram gradient boosting; TimeSeriesSplit tuning; threshold from training folds; row-level and date-level bootstrap; permutation importance); `scripts/run_prediction.py`. |
+| Trained and evaluated on | `data/shareable/`, plan and tracker sources separately. Outputs go to `reports/prediction/` (git-ignored). |
+| Result: plan source | M2 PR-AUC 0.785 and M1 0.690, against B1 0.408 and B0 0.374. The advantage over B1 holds under the date-level bootstrap (+0.057 to +0.529). It mostly comes from one far, overnight-trip farm group, not from weather. M2's training-chosen threshold flags every flight late; M1 gives F1 0.692. |
+| Result: tracker source | No model beats the baselines: every ROC-AUC is below 0.5 and the PR-AUC intervals overlap B0 and B1. |
+| Not claimed | Causal effect of weather; forecast-based prediction (observed weather is used as a proxy); dispatch readiness. |
+
+Automated results (Windows 11, Python 3.14.7, scikit-learn 1.10.0): **293 passed, 0 failed, 0 skipped**
+(281 before, plus 12 prediction tests). There are no deprecation warnings: `dt.dayofweek` was replaced
+by `dt.day_of_week`, and logistic regression `C` by `alpha`.
+
 ## Next implementation milestone (planned)
 
 1. Local-only adapter from the private staging tables to a reviewed schema,

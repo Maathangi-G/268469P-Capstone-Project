@@ -535,3 +535,49 @@ trailer. Published history is not rewritten to remove it.
 - Not stated by the student: a code review, or a check of the published CSV files.
 - Correction: the assistant first described the step-2 commit as 14 files. It is 19: 11 new, 5
   modified, and 3 step-1 files that step 2 changed.
+
+---
+
+## 2026-12-14 - Session 11: development stage 7, late-flight prediction (Claude Code)
+
+### Student input
+- The student specified the task in full:
+  - the target (completed after the planned date), the feature list and no leakage;
+  - separate plan and tracker sources;
+  - a 70/30 time split with TimeSeriesSplit tuning;
+  - models B0, B1, M1 and M2 with `random_state=42` and small grids;
+  - the metrics, a threshold chosen on training folds, a bootstrap CI and permutation importance;
+  - outputs in `reports/`, a pinned `ml` extra, tests, the `dayofweek` fix and documentation.
+
+### AI work
+- Installed `scikit-learn 1.10.0` in the project environment (with numpy 2.5.5, scipy 1.18.1, joblib
+  1.6.0 and threadpoolctl 3.8.0); `pip check` is clean. Added the optional extra
+  `ml = ["scikit-learn==1.10.0"]`.
+- Wrote `src/agriflight/prediction/` (`features.py`, `evaluate.py`), `scripts/run_prediction.py`,
+  `tests/test_prediction.py` (fictional fixtures) and `docs/late_flight_prediction.md`.
+- Replaced `dt.dayofweek` with `dt.day_of_week` in `utilisation/fleet.py` and `utilisation/weather.py`.
+- Choices beyond the specification:
+  - A **date-level bootstrap** interval, reported alongside the requested row-level one, because
+    flights on the same day are not independent.
+  - The **best model** is chosen on training-CV PR-AUC, not on the test set.
+  - The logistic regression grid is written as `alpha` = 1/C, because scikit-learn 1.10 deprecates
+    `C`. The models are the same as C ∈ {0.01, 0.1, 1, 10}.
+- Reported results:
+  - **Plan source:** M2 and M1 beat B1, also under the date-level interval, mostly through one farm
+    group, not weather. M2's training-chosen threshold flags every flight late.
+  - **Tracker source:** no model beats the baselines.
+- Not done: the vehicle-suitability feature is constant (unknown for every farm). A "flag the
+  overnight group" baseline was not added, because it would have been defined after the results
+  were seen.
+
+### AI verification (performed by the assistant, not the student)
+- Tests: 293 passed, 0 failed, 0 skipped, with no warnings.
+- The leakage test moves completed dates while keeping each label and checks that every feature is
+  unchanged.
+- The test-isolation test flips every test label and checks that the hyperparameters, thresholds,
+  CV scores and best model are unchanged.
+
+### Student actions
+- 2026-12-15: the student **approved committing and pushing** this stage, limited to the 11 listed
+  files (stated by the student).
+- Not stated by the student: a code review, or a check of the prediction results.
