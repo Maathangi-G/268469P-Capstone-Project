@@ -16,6 +16,11 @@ data/sample/*
 data/shareable/*
 !data/shareable/*.csv
 !data/shareable/README.md
+# Scheduling scenarios derived only from the shareable data (stage 8, student request 15 Dec 2026).
+!data/shareable/scenarios/
+data/shareable/scenarios/*
+!data/shareable/scenarios/nov2026/
+!data/shareable/scenarios/nov2026_2drones/
 
 # Private package, raw workbooks and archives (anywhere in the tree)
 # NOTE: these patterns also match tracked-looking names, so new modules and

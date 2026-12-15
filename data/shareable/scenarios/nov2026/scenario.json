@@ -1,0 +1,116 @@
+{
+  "scenario_id": "SHAREABLE_NOV2026_3DRONES",
+  "data_origin": "anonymised_shareable",
+  "timezone": "Asia/Colombo",
+  "horizon_start": "2026-11-01",
+  "horizon_end": "2026-11-30",
+  "capacity_mode": "declared_assumption",
+  "working_day": {
+    "start": "07:00",
+    "end": "17:00",
+    "break_minutes": 0,
+    "break_after_minutes": 600
+  },
+  "cadence": {
+    "target_interval_days": 30,
+    "operational_tolerance_days": 5,
+    "proposal_tolerance_days": 5,
+    "preferred_windows": "soft; planned date +/- 5 days (the cadence window in the assumptions); reported, never used to exclude a job. No separate proposal tolerance was specified, so it equals the operational one."
+  },
+  "constraints_included": [
+    "2 crews x 3 drones; a bundle is one crew with one drone; whole-day exclusivity of crews, vehicles and drones",
+    "Mon-Fri working days, 10 h field day (07:00-17:00) including travel; no separate break",
+    "flying time = area / 70 ha/h + 0.25 h setup per farm",
+    "directed travel matrix from travel_matrix.csv, published pairs used in both directions (missing = no route)",
+    "return to base daily"
+  ],
+  "constraints_excluded": [
+    "overnight stays (the G06 group is planned as an overnight trip)",
+    "public holidays",
+    "weather and flying restrictions",
+    "pilot leave and crew availability",
+    "battery, charging and fuel range",
+    "image processing and client deadlines",
+    "travel between farms of different proposed groups (not published: missing, never zero)"
+  ],
+  "cost_categories_included": [
+    "trip",
+    "vehicle_day",
+    "distance_km",
+    "fuel_km",
+    "personnel_person_day",
+    "allowance_person_day"
+  ],
+  "provenance": "derived from data/shareable by scripts/build_november_scenario.py (SHAREABLE_NOV2026_3DRONES)",
+  "assumptions": {
+    "_note": "Planning assumptions for the November 2026 scheduler evaluation, specified by the student (stage 8). Copied verbatim into scenario.json by scripts/build_november_scenario.py; change them here, never in code.",
+    "scenario_id": "SHAREABLE_NOV2026_3DRONES",
+    "month": "2026-11",
+    "plan_source": "plan",
+    "window_days": 5,
+    "teams": 2,
+    "drones": 3,
+    "working_weekdays": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri"
+    ],
+    "working_day": {
+      "start": "07:00",
+      "end": "17:00",
+      "break_minutes": 0,
+      "break_after_minutes": 600
+    },
+    "flying_rate_ha_per_h": 70,
+    "setup_h": 0.25,
+    "symmetric_travel": true,
+    "cadence": {
+      "target_interval_days": 30,
+      "operational_tolerance_days": 5,
+      "proposal_tolerance_days": 5,
+      "preferred_windows": "soft; planned date +/- 5 days (the cadence window in the assumptions); reported, never used to exclude a job. No separate proposal tolerance was specified, so it equals the operational one."
+    },
+    "cost_rates_lkr": {
+      "trip": null,
+      "vehicle_day": null,
+      "distance_km": null,
+      "fuel_km": null,
+      "personnel_person_day": null,
+      "allowance_person_day": null
+    },
+    "constraints_included": [
+      "2 crews x 3 drones; a bundle is one crew with one drone; whole-day exclusivity of crews, vehicles and drones",
+      "Mon-Fri working days, 10 h field day (07:00-17:00) including travel; no separate break",
+      "flying time = area / 70 ha/h + 0.25 h setup per farm",
+      "directed travel matrix from travel_matrix.csv, published pairs used in both directions (missing = no route)",
+      "return to base daily"
+    ],
+    "constraints_excluded": [
+      "overnight stays (the G06 group is planned as an overnight trip)",
+      "public holidays",
+      "weather and flying restrictions",
+      "pilot leave and crew availability",
+      "battery, charging and fuel range",
+      "image processing and client deadlines",
+      "travel between farms of different proposed groups (not published: missing, never zero)"
+    ],
+    "cost_categories_included": [
+      "trip",
+      "vehicle_day",
+      "distance_km",
+      "fuel_km",
+      "personnel_person_day",
+      "allowance_person_day"
+    ],
+    "notes": "Derived from the anonymised shareable dataset only. Draft planning comparison, not dispatch authorisation. Travel times and distances are rounded (5 km / 0.25 h), so some same-group legs are 0 h."
+  },
+  "derived": {
+    "jobs": 92,
+    "farms_left_out": [],
+    "travel_entries": 774,
+    "bundles": 6
+  },
+  "notes": "Derived from the anonymised shareable dataset only. Draft planning comparison, not dispatch authorisation. Travel times and distances are rounded (5 km / 0.25 h), so some same-group legs are 0 h."
+}

@@ -156,6 +156,14 @@ Further rules:
   - `random_seed` (default 42), `num_workers` (default 1), and the solver version.
   
   All are recorded. Identical runtimes or tie-breaking across software versions are not promised.
+- **Warm start** (stage 8, off by default, `hint_from_baseline=True`):
+  - **What it does:** the rule baseline's schedule is given to stage 1 as a solution hint. It is
+    completed first by solving a copy of the model with the baseline's routes fixed. In this mode the
+    hand-over between stages hints every variable, not only the Booleans.
+  - **What it does not do:** a hint adds no constraint and changes neither the model nor the baseline.
+  - **Why it was added:** on the 92-job November 2026 scenario, a cold start found only 7 jobs in
+    300 s. See [scheduling_real_month.md](scheduling_real_month.md).
+  - **Not the default:** the fictional-scenario results above were produced without it.
 
 ## Scenarios (defined before evaluation)
 

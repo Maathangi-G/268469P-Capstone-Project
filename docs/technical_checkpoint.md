@@ -227,6 +227,22 @@ by `dt.day_of_week`, and logistic regression `C` by `alpha`.
 Automated results (Windows 11, Python 3.14.7, scikit-learn 1.10.0): **298 passed, 0 failed, 0 skipped**
 (293 before, plus 5 tests).
 
+## Development stage 8, part A - schedulers on the anonymised November 2026 scenario (15 December 2026; commit approved by the student on 15 December 2026)
+
+Details: [scheduling_real_month.md](scheduling_real_month.md).
+
+| Kind | Status |
+| --- | --- |
+| Implemented | `scheduling.month_scenario` (builds a scenario in the existing format from `data/shareable/`; all assumptions in `scenario.json`); `scheduling.month_eval` (scores the recorded month with the same checker, costs and metrics; lists every breach); `scripts/build_november_scenario.py`, `scripts/evaluate_november.py`; optional CP-SAT warm start from the baseline (off by default). |
+| Scenario | 92 farms flown in November 2026; planned date ± 5 d (soft); 2 crews × 3 drones; Mon-Fri, 10 h day; 70 ha/h + 0.25 h setup; published travel only (missing = no route). Written to `data/shareable/scenarios/nov2026/` and `nov2026_2drones/`. |
+| Result | All plans fly 92 of 92 farms. Inside the window: manual 91, baseline and CP-SAT 75 (the baseline flies early). Drone-days: manual 26, models 21. Road km: models 3,615; manual unknown (20 cross-group legs missing; 3,985 km over its known legs). Cost unknown (no rates). |
+| Manual breaches listed | 20 missing legs; 3 drones flying on 17 November against the assumed 2 crews; one G06 route 146 min over the 10 h day. |
+| CP-SAT | Warm start: stage 1 OPTIMAL (92), stages 2-3 FEASIBLE with no improvement over the baseline's dates. Cold start: 7 jobs. No optimisation advantage is claimed. |
+| 2-drone variant | 0 jobs become unschedulable; crews, not drones, bind under the 2-crew assumption. This is not evidence that a drone can be dropped. |
+
+Automated results (Windows 11, Python 3.14.7): **306 passed, 0 failed, 0 skipped** (298 before, plus 8
+tests).
+
 ## Next implementation milestone (planned)
 
 1. Local-only adapter from the private staging tables to a reviewed schema,

@@ -31,6 +31,15 @@ stage was not proven optimal, the hierarchy is not proven optimal either.
 
 Every returned itinerary is rebuilt with the shared exact timeline function
 and validated by the independent checker; invalid outputs are rejected.
+
+WARM START (optional, ``hint_from_baseline``, default off): the rule baseline's
+schedule is given to stage 1 as a CP-SAT solution hint. To make the hint complete
+(timing variables included), a separate copy of the model with the baseline's
+routes fixed is solved first; its full solution is the hint. A hint only guides the
+search; it adds no constraint, does not change the model or the baseline, and the
+solver may ignore it (e.g. if integer-second rounding makes it infeasible). In this
+mode the hand-over between stages hints every model variable (timing included),
+not only the Booleans, so each stage starts from the previous stage's full solution.
 """
 
 from __future__ import annotations
@@ -72,6 +81,7 @@ class OptimizerConfig:
     random_seed: int = 42
     num_workers: int = 1
     fallback_to_baseline: bool = False
+    hint_from_baseline: bool = False
 
 
 @dataclass
@@ -260,11 +270,49 @@ class _Model:
         status = solver.solve(self.m)
         return solver, status
 
+    def all_vars(self):
+        return [self.m.get_int_var_from_proto_index(i) for i in range(len(self.m.proto.variables))]
+
     def all_bools(self):
         out = list(self.used.values()) + list(self.visit.values())
         for lit in self.arcs.values():
             out += [x for x, _ in lit.values()]
         return out
+
+
+def baseline_hint(model: _Model, result: ScheduleResult) -> dict:
+    """CP-SAT hint (every model Boolean -> 0/1) reproducing ``result``'s routes where the model has them."""
+    hint = {var: 0 for var in model.all_bools()}
+    routes = {(r.bundle_id, r.day): [s.job_id for s in r.stops] for r in result.routes}
+    for k, (bundle, day) in enumerate(model.teamdays):
+        order = routes.get((bundle.bundle_id, day))
+        if not order or any(j not in model.nodes[k] for j in order):
+            continue
+        hint[model.used[k]] = 1
+        idx = [0] + [model.nodes[k].index(j) + 1 for j in order] + [0]
+        for j in order:
+            hint[model.visit[(k, j)]] = 1
+        for a, b in zip(idx, idx[1:]):
+            if (a, b) in model.arcs[k]:
+                hint[model.arcs[k][(a, b)][0]] = 1
+    return hint
+
+
+def complete_baseline_hint(scenario: Scenario, result: ScheduleResult, cfg: OptimizerConfig,
+                           time_limit: float) -> tuple[dict[int, int] | None, str]:
+    """Full variable assignment (by proto index) of ``result`` in a fresh copy of the model, or None."""
+    copy = _Model(scenario)
+    partial = baseline_hint(copy, result)
+    for var, value in partial.items():
+        copy.m.add(var == value)
+    solver = copy.cp.CpSolver()
+    solver.parameters.max_time_in_seconds = max(0.01, time_limit)
+    solver.parameters.num_workers = cfg.num_workers
+    solver.parameters.random_seed = cfg.random_seed
+    name = solver.status_name(solver.solve(copy.m))
+    if name not in ("OPTIMAL", "FEASIBLE"):
+        return None, name
+    return {i: solver.value(v) for i, v in enumerate(copy.all_vars())}, name
 
 
 def _extract(model: _Model, solver) -> list[tuple[Bundle, date, list[str]]]:
@@ -304,6 +352,13 @@ def optimize(scenario: Scenario, config: OptimizerConfig | None = None) -> Optim
     outcome.model_size = {"team_days": len(model.teamdays), "job_visit_vars": len(model.visit),
                           "arc_vars": sum(len(a) for a in model.arcs.values())}
     best_solver, hint = None, None
+    if cfg.hint_from_baseline:
+        values, name = complete_baseline_hint(scenario, build_schedule(scenario), cfg, cfg.time_limit_s / 4)
+        outcome.model_size["warm_start"] = f"baseline hint completed: {name}"
+        if values is not None:
+            hint = {v: values[i] for i, v in enumerate(model.all_vars())}
+        else:
+            hint = baseline_hint(model, build_schedule(scenario))
     for i, stage in enumerate(STAGES):
         remaining = cfg.time_limit_s - (time.perf_counter() - t0)
         if remaining <= 0.01 and best_solver is not None:
@@ -331,7 +386,8 @@ def optimize(scenario: Scenario, config: OptimizerConfig | None = None) -> Optim
                 model.m.add(expr >= value)
             else:
                 model.m.add(expr <= value)
-        hint = {var: solver.value(var) for var in model.all_bools()}
+        handover = model.all_vars() if cfg.hint_from_baseline else model.all_bools()
+        hint = {var: solver.value(var) for var in handover}
     outcome.status_label = _status_label(outcome.stages)
     if best_solver is None:
         outcome.message = f"Stage 1 status {outcome.stages[0]['status']}; no optimizer schedule."

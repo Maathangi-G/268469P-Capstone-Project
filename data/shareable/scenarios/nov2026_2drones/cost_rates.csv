@@ -1,0 +1,7 @@
+rate_id,category,applies_to,amount_lkr,includes_fuel,input_status,provenance
+RATE_TRIP,trip,*,,,assumption,"no rate in the anonymised shareable dataset (unknown, not zero)"
+RATE_VEHICLE_DAY,vehicle_day,*,,,assumption,"no rate in the anonymised shareable dataset (unknown, not zero)"
+RATE_DISTANCE_KM,distance_km,*,,,assumption,"no rate in the anonymised shareable dataset (unknown, not zero)"
+RATE_FUEL_KM,fuel_km,*,,,assumption,"no rate in the anonymised shareable dataset (unknown, not zero)"
+RATE_PERSONNEL_PERSON_DAY,personnel_person_day,*,,,assumption,"no rate in the anonymised shareable dataset (unknown, not zero)"
+RATE_ALLOWANCE_PERSON_DAY,allowance_person_day,*,,,assumption,"no rate in the anonymised shareable dataset (unknown, not zero)"

@@ -643,3 +643,66 @@ trailer. Published history is not rewritten to remove it.
 - 2026-12-15: the student **approved committing and pushing** this stage, limited to the 8 listed
   files (the student replied "ok" to the approval request).
 - Not stated by the student: a code review, or a check of the sensitivity results.
+
+---
+
+## 2026-12-15 - Session 13: stage 8 part A, schedulers on the anonymised November 2026 scenario (Claude Code)
+
+### Student input
+- The student specified the task:
+  - convert `data/shareable` into the existing scenario format: the November 2026 farms, a
+    planned date ± 5 days window, the travel matrix, 3 drones and 2 teams, Mon-Fri, a 10 h day and
+    area/70 + 0.25 h;
+  - put every assumption in `scenario.json`;
+  - write the scenario to `data/shareable/scenarios/nov2026/`;
+  - compare MANUAL, the rule baseline and CP-SAT with the same checker and costs, and list manual
+    breaches;
+  - run a 2-drone variant, add tests and write `docs/scheduling_real_month.md`, then stop for approval.
+- Part B (the dashboard) waits for the student's approval of part A.
+
+### AI work
+- New `scheduling/month_scenario.py` and `scheduling/month_eval.py`, `scripts/build_november_scenario.py`,
+  `scripts/evaluate_november.py`, `examples/scheduling_real_month/nov2026_assumptions.json`, and the two
+  scenario folders, built by the script.
+- Allowed the scenario folders in `.gitignore`.
+- `contracts.format_hhmm` returns "unknown" for an unknown (NaN) time instead of raising. Unknown times
+  arise after a missing leg in the recorded plan.
+- Optional CP-SAT warm start (`OptimizerConfig.hint_from_baseline`, default off):
+  - It passes the baseline's schedule as a solution hint, completed by solving a copy of the model with
+    the baseline routes fixed, and hints every variable between stages.
+  - It was added after cold-start probes failed on the 92-job model: 60 s budget, nothing found; 300 s
+    with 8 workers, 44 jobs; a later 300 s run with 1 worker, 7 jobs.
+  - With 8 workers the hint was not effective (35 jobs), so 1 worker is used.
+  - The model and the default path are unchanged; the fictional-scenario tests still pass.
+- Decisions not specified by the student, stated in the doc:
+  - the window is soft (the preferred window); travel pairs are used in both directions;
+  - a bundle is one crew with one drone;
+  - no separate break within the 10 h day; cost rates are blank;
+  - the manual stop order is reconstructed by nearest neighbour, crews are assigned in drone order,
+    and unrecorded drones get a free drone;
+  - CP-SAT gets a 300 s budget with seed 42 and 1 worker.
+- Conflicts with CLAUDE.md, applied because the student explicitly requested them, and flagged here:
+  - the ±5-day cadence window is applied to real (anonymised) records;
+  - a scenario derived from real data is written inside the repository. It is derived only from the
+    approved shareable dataset.
+- Results reported honestly:
+  - the model plans fly earlier and so keep fewer farms in the window than the manual plan (75 vs 91);
+  - CP-SAT did not improve on the baseline within the budget;
+  - the 2-drone variant loses no jobs, only because 2 crews bind;
+  - cost is unknown.
+- A mid-run fix to the breach list (two routes on the same crew and drone) does not change the
+  November figures. This was confirmed by rerunning the manual scoring.
+
+### AI verification (performed by the assistant, not the student)
+- Tests: 306 passed, 0 failed, 0 skipped (298 before, plus 8 with fictional fixtures).
+- Both scenarios load through the existing contract with no input warnings. Both model plans pass
+  every independent check.
+- Privacy scan of the changed files:
+  - no real names, no short-ID hits, and coordinates have at most 1 decimal place;
+  - the only matches were generic English words that also appear in the workbook's label text (for
+    example "data", "team", "Group", "Note").
+
+### Student actions
+- 2026-12-15: the student **approved committing and pushing** part A, limited to the 33 listed files
+  (the student replied "ok" to the approval request).
+- Not stated by the student: a code review, or a check of the comparison results.

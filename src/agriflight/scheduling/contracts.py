@@ -169,6 +169,9 @@ def parse_hhmm(text: str) -> int:
 
 
 def format_hhmm(minutes: float) -> str:
+    """HH:MM; 'unknown' when the time is not known (e.g. after a missing travel leg in a recorded plan)."""
+    if minutes is None or (isinstance(minutes, float) and math.isnan(minutes)):
+        return "unknown"
     m = int(round(minutes))
     return f"{m // 60:02d}:{m % 60:02d}"
 
