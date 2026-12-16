@@ -8,7 +8,7 @@ from __future__ import annotations
 
 MILESTONE = (
     "Development stage 8 complete - fleet and weather dashboard, late-flight prediction and a fair "
-    "scheduler evaluation on the anonymised shareable dataset (package v0.5.0). "
+    "scheduler evaluation on the anonymised shareable dataset (release v1.0.0). "
     "Assessed submission: Technical Checkpoint (Milestone 2)"
 )
 
@@ -58,6 +58,8 @@ IMPLEMENTED = [
     "Scheduler evaluation on the anonymised November 2026 scenario against the recorded month: hard window "
     "start, full rounded travel matrix, whole-month and weekly CP-SAT, 2x3, 2x2 and 3x3 fleets (stage 8).",
     "Fleet & weather dashboard tab presenting the stage 6-8 results (stage 8).",
+    "Pinned requirements.txt and a reproducibility guide (docs/reproducibility.md) with commands, seeds, "
+    "solver settings and expected headline numbers (stage 9).",
 ]
 
 PENDING = [

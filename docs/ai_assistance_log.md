@@ -834,3 +834,75 @@ trailer. Published history is not rewritten to remove it.
 - 2026-12-15: the student **approved committing and pushing** part B and 8b, limited to the 9 listed
   files (the student replied "ok" to the approval request).
 - Not stated by the student: a code review.
+- Added later on 15 December 2026, as stated by the student in the stage 9 request: the browser check
+  covered **all six tabs** (Overview, Data Explorer, Data Quality, Scheduling baseline, Fleet & weather,
+  Project Status) with the expected headline values, as recorded in the student's check document of
+  15 December 2026 (kept outside the repository; not seen by the AI assistant).
+
+## 2026-12-15 - Session 16: stage 9, reproducibility and release v1.0.0 (Claude Code)
+
+### Student input
+- Stage 9 request:
+  - a pinned `requirements.txt` from the working `.venv` (`pip freeze`, the editable package excluded),
+    with a header naming Windows 11 and Python 3.14.7; `pyproject.toml` extras unchanged; `pip check`;
+  - `docs/reproducibility.md`: OS, Python and package versions read from the environment, hardware,
+    every seed and solver setting, exact commands with expected run times and headline numbers, and
+    data availability;
+  - a fresh-clone test in a new folder outside the repository: new venv, install from
+    `requirements.txt` plus `pip install -e ".[app,dev,optimizer,ml]"`, the full suite,
+    `run_utilisation` and `run_prediction` from `data/shareable`, numbers compared with the docs;
+    `evaluate_november` only if it takes 30 minutes or less;
+  - version 1.0.0 in `pyproject.toml`, `agriflight.__init__` and `project_status`; README updated;
+    stale "v0.5.0" wording removed from user-visible text;
+  - the Session 15 browser-check details added (recorded above under Session 15).
+- Hardware supplied by the student: AMD Ryzen 7 7435HS (3.10 GHz), 32 GB RAM (4800 MT/s), Windows 11
+  Home 26H2 (OS build 26300.9974), 64-bit; NVIDIA RTX 4060 Laptop GPU (8 GB) present but not used.
+
+### AI work (Claude Code, Claude Opus 5.5)
+- `requirements.txt`: `pip freeze --exclude-editable` of the development `.venv` (49 packages) under a
+  comment header. `pip check` in that environment: "No broken requirements found."
+- `docs/reproducibility.md`: package versions read with `pip freeze` and `platform`. Seeds and settings
+  read from the code (`prediction/evaluate.py`, `scheduling/optimizer.py`) and from the saved
+  `run_metadata.json` files. That showed the published November run used `--month-cap 1200`, while the
+  script default is 1800; the guide gives the exact command. Expected numbers were read from the script
+  output and from the saved result files, and checked against `comparison.csv` and `summary.csv`.
+- Version 1.0.0 in `pyproject.toml` (the description reworded too; extras unchanged),
+  `agriflight.__version__` (the package docstring, which said the package had no model and no
+  scheduler, was corrected) and the `project_status` milestone. One `IMPLEMENTED` line was added for
+  stage 9.
+- README rewritten for v1.0.0. `docs/architecture.md` was retitled v1.0.0 and given a section for the
+  stage 6-8 components. In `docs/technical_checkpoint.md`, the current version, the summary paragraph,
+  the Session 15 browser-check row and a stage 9 section were updated. Historical "v0.5.0" mentions
+  (the milestone table, earlier sections, this log) were kept as records.
+- New `tests/test_release.py` (2 tests): one version in `pyproject.toml`, `__version__` and the status
+  text; `requirements.txt` holds only exact pins and does not pin the project itself.
+
+### AI verification (performed by the assistant, not the student)
+- Tests in the working repository: 321 passed, 0 failed, 0 skipped (319 before, plus 2 new).
+- Fresh clone: commit 334e9c6 was cloned from GitHub into a new folder outside the repository. This
+  release's changes were applied there as a patch and the new files copied in. A new venv (Python
+  3.14.7) was set up with `pip install -r requirements.txt` and `pip install -e ".[app,dev,optimizer,ml]"`;
+  pip used its local wheel cache. `pip check` was clean.
+  - full suite: 321 passed (1 min 36 s);
+  - `run_utilisation.py` (tracker and plan): 827 flights, 17.8%, 0.54, 53.6% / 67.5%; all output files
+    identical to the working-repository run, cell for cell;
+  - `run_prediction.py` (4 min 28 s): every result CSV identical to the published `reports/prediction/`;
+  - `evaluate_november.py`, published command. It took **36 min 20 s**, over the student's 30-minute
+    limit. The assistant had estimated about 23 minutes from the saved run metadata and started the run
+    on that estimate; this is reported here as a deviation. Every row matched except **CP-SAT weekly,
+    2 crews × 2 drones**: a time-limited week-1 solve scheduled 48 jobs instead of 47, giving a
+    different valid plan with 23 drone-days and 4,520 km / 85.28 h against 22 and 4,330 / 81.69. It had
+    92 of 92 jobs in window, 0 late and passed all checker tests. In that run CP-SAT matched the
+    baseline in 4 of 5 cases, not 5 of 5. Month-run times also differed (737 s and 702 s against 332 s
+    and 299 s). The difference is documented in `docs/reproducibility.md`. The published results in
+    `docs/scheduling_real_month.md` were not changed; at the student's request a one-line rerun note was
+  added there (below).
+- Privacy scan of the 11 changed files: no real names or name fragments; only generic words (for example "PDF", "Group", "Note"); coordinates at 1 decimal place at most.
+- No browser check by the assistant. No type checker is configured in the project.
+
+### Student actions
+- 2026-12-16: the student asked for a one-line rerun note in `docs/scheduling_real_month.md` (the
+  CP-SAT weekly 2×2 difference) and for that file to be included in the commit.
+- 2026-12-16: the student **approved committing and pushing** stage 9, limited to the 11 listed files,
+  and **approved creating and pushing the annotated tag v1.0.0** (stated by the student).
+- Not stated by the student: a code review, or a check of the fresh-clone results.

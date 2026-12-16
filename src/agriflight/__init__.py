@@ -1,10 +1,13 @@
-"""AgriFlight AI - data readiness foundation.
+"""AgriFlight AI - decision support for agricultural drone-operation planning.
 
 Provides loading, validation and summary services for the public synthetic
-demonstration schema (``agriflight.data``) and read-only integration of the
+demonstration schema (``agriflight.data``); read-only integration of the
 private operational dataset package located at run time
-(``agriflight.operational``). It contains no trained model, no scheduler and
-no company data.
+(``agriflight.operational``); utilisation and plan-vs-actual analysis
+(``agriflight.utilisation``); late-flight prediction (``agriflight.prediction``)
+and the rule-based and CP-SAT schedulers (``agriflight.scheduling``). The package
+contains no company data; the anonymised shareable dataset lives in
+``data/shareable/``.
 """
 
-__version__ = "0.5.0"
+__version__ = "1.0.0"

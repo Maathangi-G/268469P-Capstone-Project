@@ -1,4 +1,4 @@
-# Architecture (v0.5.0)
+# Architecture (v1.0.0)
 
 The application has two explicit data modes that share one interface shell:
 
@@ -56,6 +56,20 @@ Scheduling baseline components (see [scheduling_baseline.md](scheduling_baseline
 | Comparison scenarios | `examples/scheduling_comparison/` | Six fictional scenarios defined before evaluation, plus their generator. |
 | Equivalence checks | `src/agriflight/scheduling/equivalence.py` | Integer-second rounding audit; baseline solution fixed as hard constraints in the optimizer model; baseline evaluated on the optimizer's objective measures. |
 
+## Components added in development stages 6-8 (v1.0.0)
+
+These work on the anonymised shareable dataset in `data/shareable/` (codes only, built by
+`scripts/build_shareable_dataset.py`). Results are written to `reports/` (git-ignored) and shown in the
+**Fleet & weather** tab. Commands and expected numbers: [reproducibility.md](reproducibility.md).
+
+| Component | Location | Responsibility |
+| --- | --- | --- |
+| Shareable-data rules | `src/agriflight/shareable.py`, `scripts/build_shareable_dataset.py` | Coding, rounding and distance rules (tested on fictional fixtures); the builder reads the private sources in place. |
+| Utilisation | `src/agriflight/utilisation/` (`fleet.py`, `weather.py`, `slippage.py`), `scripts/run_utilisation.py` | Fleet utilisation against a stated capacity assumption, flyable-day rules, plan-vs-actual slip and a transparent weather-reason rule. See [utilisation_analysis.md](utilisation_analysis.md). |
+| Late-flight prediction | `src/agriflight/prediction/` (`features.py`, `evaluate.py`, `checks.py`), `scripts/run_prediction.py` | Modelling table, time-ordered split, baselines and two classifiers, bootstrap intervals, trip-length check. See [late_flight_prediction.md](late_flight_prediction.md). |
+| November scenario and evaluation | `src/agriflight/scheduling/month_scenario.py`, `month_eval.py`, `rolling.py`; `scripts/build_november_scenario.py`, `scripts/evaluate_november.py` | One-month scenarios from the shareable data; the recorded plan scored by the same checker; whole-month and weekly CP-SAT. See [scheduling_real_month.md](scheduling_real_month.md). |
+| Fleet & weather service and view | `src/agriflight/services/fleet_weather.py`, `app/fleet_weather_view.py` | Tab content computed from `data/shareable/` or read from `reports/`; the view only presents it. |
+
 ## Synthetic-mode components (v0.1.0, unchanged)
 
 | Component | Location | Responsibility |
@@ -112,6 +126,6 @@ mutates it.
 | Further operational tables | Area evidence, planned schedules, trials and daily-work evidence are not yet shown (read-only integration exists for 18 tables). |
 | `agriflight.ledger` - completed-service event ledger | Needs the completion rule (multi-day captures), service episodes and onboarding dates. |
 | `agriflight.cadence` - cadence evaluation | 30-day target; operational +/-5 vs proposal +/-3 kept distinct; only once the anchor and eligible periods are confirmed. |
-| Coverage prediction models | Historical-mean baseline implemented (not fitted); ML (proposal 3.2) blocked until verified daily-hectare targets exist. |
+| Coverage prediction models | Historical-mean baseline implemented (not fitted); coverage ML (proposal 3.2) blocked until verified daily-hectare targets exist. (Late-flight classification on the anonymised data is implemented; see above.) |
 | Overnight / multi-day scheduling | Planned; neither the baseline nor the CP-SAT model supports overnight stays or job splitting yet. |
 | API layer | Thin Python API over these services (proposal 3.5). |

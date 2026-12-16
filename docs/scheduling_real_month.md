@@ -171,6 +171,8 @@ Every warm-start hint was completed as OPTIMAL, except the 3-crew whole month. W
   that 92 jobs and 0 days outside the window are the best possible. Stage 3 (travel) did not improve
   on the baseline within the budget; its lower bound (for 2 drones) is far below the incumbent, so
   whether shorter routes exist is **not established**. No optimisation advantage is claimed.
+  *Rerun note (stage 9, 15 December 2026):* a fresh-clone rerun gave a different valid CP-SAT weekly 2×2 plan
+  (23 drone-days, 4,520 km) because that solve stops on a time limit; see [reproducibility.md](reproducibility.md).
 - **Weekly vs month:** the weekly solve gives the same plan in about 2 minutes, against about
   5.5 minutes for the whole month. It also returns a plan for 3 crews, where the whole month found
   none. Each week is small enough for the hint to load; the 3-crew month model (1.2 million arcs) is

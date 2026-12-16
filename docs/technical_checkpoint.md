@@ -1,6 +1,7 @@
 # Technical checkpoint notes (checkpoint date: 30 November 2026)
 
-Current version: **v0.5.0**, covering milestones 1-5. Final submission: 23 December 2026.
+Current version: **v1.0.0** (release, 15 December 2026), covering milestones 1-5 and development stages 6-9.
+Final submission: 23 December 2026.
 
 | Milestone | Version | Scope |
 | --- | --- | --- |
@@ -9,10 +10,13 @@ Current version: **v0.5.0**, covering milestones 1-5. Final submission: 23 Decem
 | 3 | v0.3.0 | EDA, coverage-target feasibility and guarded (unfitted) baseline |
 | 4 | v0.4.0 | Rule-based scheduling baseline on fictional scenarios |
 | 5 | v0.5.0 | CP-SAT optimizer and baseline comparison on fictional scenarios |
+| Stages 6-9 | v1.0.0 | Anonymised shareable dataset, utilisation, late-flight prediction, November 2026 scheduler evaluation, Fleet & weather tab, pinned requirements and reproducibility guide |
 
-There is still no trained ML model; coverage-model training is blocked (see milestone 3). Both
-schedulers have been run only on fictional scenarios. Results from real records stay in a private folder
-outside this repository. Each milestone's section below records its results as they were at the time.
+As of v1.0.0, late-flight classifiers have been trained and evaluated on the anonymised shareable dataset
+only (stage 7); coverage-model training is still blocked (see milestone 3). Both schedulers have been run
+on fictional scenarios and on the anonymised November 2026 scenario (stage 8); no optimisation advantage
+or saving is claimed. Results from the private records stay in a private folder outside this repository.
+Each milestone's section below records its results as they were at the time.
 
 ## Milestone 1 - Foundation (v0.1.0, recorded 24 November 2026)
 
@@ -266,10 +270,18 @@ Automated results (Windows 11, Python 3.14.7): see the AI assistance log, Sessio
 | November section | Recorded plan, rule baseline, CP-SAT month and CP-SAT weekly for 2×3, 2×2 and 3×3: jobs before window start, in window, late jobs and days, drone-days, road km, travel hours, breaches. Statements generated from the result files: CP-SAT returned the baseline's plan (5 of 5, checked on the itineraries); travel is not like-for-like (6 recorded routes over 10 h). No advantage or saving claimed. |
 | Data shown | `data/shareable/` (labelled as anonymised company data, not synthetic). Result tables are read from `reports/` when the scripts have been run; otherwise the tab says so and gives the command. |
 | Status text | `project_status`: "Development stage 8 complete"; ±5-day window for anonymised records with the start HARD and the end soft; no optimisation advantage or saving claimed. |
-| Checked | Headless app run with the agent API on the real shareable data: 17.8% utilisation, 0.54 drones per working day, 67.5% / 53.6% on plan, November table of 11 rows, no exception, plan-source switch worked, no console warnings. The student stated a manual browser check was done on 15 December 2026 (details not stated). |
+| Checked | Headless app run with the agent API on the real shareable data: 17.8% utilisation, 0.54 drones per working day, 67.5% / 53.6% on plan, November table of 11 rows, no exception, plan-source switch worked, no console warnings. The student stated a manual browser check was done on 15 December 2026, covering all six tabs (Overview, Data Explorer, Data Quality, Scheduling baseline, Fleet & weather, Project Status) with the expected headline values, as recorded in the student's check document (kept outside the repository). |
 
 Automated results (Windows 11, Python 3.14.7, Streamlit 1.67.0): **319 passed, 0 failed, 0 skipped** (311 before, plus 8
 tests).
+
+## Development stage 9 - reproducibility and release v1.0.0 (15 December 2026; commit and tag approved by the student on 16 December 2026)
+
+| Kind | Status |
+| --- | --- |
+| Implemented | Pinned `requirements.txt` (`pip freeze` of the development environment, editable package excluded; `pip check` clean); [reproducibility.md](reproducibility.md) (environment, hardware, seeds, solver settings, commands, run times, expected headline numbers, data availability); version 1.0.0 in `pyproject.toml`, `agriflight.__version__` and `project_status`; README rewritten; `tests/test_release.py` (version consistency, exact pins). |
+| Fresh-clone check | New clone in a new folder, new venv, pinned install: 321 passed; utilisation and prediction outputs identical cell for cell. `evaluate_november` (36 min 20 s) reproduced every row except CP-SAT weekly 2×2: there, a time-limited week-1 solve found a different valid plan (23 drone-days, 4,520 km against 22, 4,330), so CP-SAT matched the baseline in 4 of 5 cases in that run. Details: [reproducibility.md](reproducibility.md), section 6; one-line rerun note added to [scheduling_real_month.md](scheduling_real_month.md). |
+| Tests (working repository) | 321 passed, 0 failed, 0 skipped. |
 
 ## Next implementation milestone (planned)
 

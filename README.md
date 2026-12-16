@@ -1,182 +1,150 @@
-# AgriFlight AI - Data Readiness Dashboard
+# AgriFlight AI
 
 Capstone project (Master's in Data Science and AI, G. Maathangi, 268469P):
 **Agri-Flight AI - decision support for agricultural drone-operation planning.**
 
-> **Current scope: v0.5.0 (milestone 5 - CP-SAT optimizer and baseline comparison - awaiting review).** A local Streamlit
-> dashboard with two explicit data modes:
-> - **Synthetic demonstration** (default): the public demo schema, loader,
->   validator and summaries.
-> - **Private operational dataset**: read-only inspection, validation and
->   descriptive views of a private integrated dataset package that is kept
->   **outside** this repository and located through `AGRIFLIGHT_DATA_DIR`.
+> **Release v1.0.0** (development stages 1-9). A Python package (`src/agriflight/`), command-line
+> scripts and a local Streamlit dashboard that:
+> - check and summarise drone-operation records (data readiness);
+> - measure fleet utilisation, weather flyability and plan-vs-actual slip;
+> - predict whether a planned flight will be late (time-ordered evaluation against baselines);
+> - build draft schedules with a rule-based baseline and an OR-Tools CP-SAT optimizer, and compare
+>   them with the recorded November 2026 month.
 >
-> It does **not** contain a trained model, a scheduler, route optimisation,
-> completed-service records, due dates or any real data.
+> Schedules are drafts, not dispatch authorisation. **No optimisation advantage, travel saving or cost
+> saving is claimed:** where CP-SAT found a schedule, it returned the rule baseline's plan. See
+> [docs/scheduling_real_month.md](docs/scheduling_real_month.md).
+
+## Data modes and data in this repository
+
+| Data | Where | Used by |
+| --- | --- | --- |
+| **Synthetic demonstration** (default app mode) | `data/sample/demo_operations.csv`, hand-written, entirely synthetic | Overview, Data Explorer, Data Quality tabs |
+| **Fictional scheduling scenarios** | `examples/scheduling_demo/`, `examples/scheduling_comparison/` | Scheduling baseline tab, `run_schedule.py`, `compare_schedulers.py` |
+| **Anonymised shareable dataset** (public) | `data/shareable/` (codes only, coordinates at 1 decimal place at most, distances rounded to 5 km) and the November 2026 scenarios in `data/shareable/scenarios/` | Fleet & weather tab, `run_utilisation.py`, `run_prediction.py`, `evaluate_november.py` |
+| **Private operational dataset** (not public) | Outside the repository, located at run time through `AGRIFLIGHT_DATA_DIR` | Private-mode views and the private EDA; needs the company's permission |
 
 ## Privacy warning
 
-This is a public repository. **Never commit company data**: raw workbooks,
-the private dataset package, exports, screenshots of real records, or any file
-with real farm, client, pilot, coordinate or cost information.
-The only data in this repository is `data/sample/demo_operations.csv`, which is
-**entirely synthetic** (see [data/sample/README.md](data/sample/README.md)).
-`.gitignore` blocks common private paths, but it does not protect files that
-are already tracked: always review `git status` and `git diff --cached`.
+This is a public repository. **Never commit company data**: raw workbooks, the private dataset package,
+exports, screenshots of real records, or any file with real farm, client, pilot, coordinate or cost
+information. The only data published here are the synthetic and fictional files above and the
+anonymised derivative in `data/shareable/`, which is built only by `scripts/build_shareable_dataset.py`
+(see [data/shareable/README.md](data/shareable/README.md)). `.gitignore` blocks common private paths,
+but it does not protect files that are already tracked: always review `git status` and
+`git diff --cached`.
 
-The dashboard reads uploaded CSVs in memory only and never writes them to
-disk. It is configured to listen on `localhost` only.
-
-## Requirements
-
-- Python 3.10+ (developed and tested on Python 3.14.7, Windows 11)
-- pandas, Streamlit, pytest (installed below)
+The dashboard reads uploaded CSVs in memory only and never writes them to disk. It listens on
+`localhost` only.
 
 ## Installation
 
-From the repository root:
+Developed and tested on Windows 11 with Python 3.14.7 (the package declares Python 3.10+). From the
+repository root:
 
-```bash
-python -m venv .venv
-# Windows (PowerShell)
-.\.venv\Scripts\Activate.ps1
-# macOS / Linux
-source .venv/bin/activate
-
-python -m pip install --upgrade pip
-python -m pip install -e ".[app,dev]"
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\Activate.ps1                 # macOS / Linux: source .venv/bin/activate
+python -m pip install --upgrade pip==26.3
+python -m pip install -r requirements.txt     # exact versions used for the published results
+python -m pip install -e ".[app,dev,optimizer,ml]"
+python -m pip check
 ```
 
-The editable install makes the `agriflight` package (in `src/`) importable from
-the app, the tests and notebooks.
+`requirements.txt` pins every dependency. The extras in `pyproject.toml` are `app` (Streamlit), `dev`
+(pytest), `optimizer` (OR-Tools), `ml` (scikit-learn) and `utilisation` (openpyxl, only for the
+private workbook).
 
-**Windows note:** Streamlit's package contains deeply nested files. If
-`pip install` fails with `OSError ... No such file or directory` and a hint
-about long paths, clone the repository to a shorter folder (for example
-`C:\dev\agriflight`) or enable Windows long-path support, then reinstall.
+**Windows note:** Streamlit's package contains deeply nested files. If `pip install` fails with a
+long-path error, clone the repository to a shorter folder (for example `C:\dev\agriflight`) or enable
+Windows long-path support, then reinstall.
+
+## Reproduce the results
+
+[docs/reproducibility.md](docs/reproducibility.md) lists the environment, every seed and solver
+setting, the exact commands, their run times and the expected headline numbers. In short:
+
+```powershell
+python -m pytest                                   # test suite (fictional fixtures only)
+python scripts/run_utilisation.py --shareable-dir data/shareable `
+    --assumptions examples/utilisation/assumptions_example.json --output-dir <folder outside the repo>
+python scripts/run_prediction.py                   # writes reports/prediction/
+python scripts/evaluate_november.py --time-limit 300 --week-limit 60 --month-cap 1200 --seed 42 --workers 1
+streamlit run app/app.py
+```
 
 ## Run the dashboard
 
-```bash
+```powershell
 streamlit run app/app.py
 ```
 
-Run it from the repository root, then open <http://localhost:8501> (or
-<http://127.0.0.1:8501>) in a browser. The app runs headless and bound to this
-machine only (see `.streamlit/config.toml`); stop it with `Ctrl+C`.
+Open <http://localhost:8501>. Tabs:
+- **Overview**, **Data Explorer**, **Data Quality**: the synthetic demo (or an uploaded CSV in the demo
+  schema). The demo intentionally contains 7 quality issues, so validation is expected to **fail**.
+- **Scheduling baseline**: fictional scenario; rule baseline and the optional CP-SAT comparison.
+- **Fleet & weather**: utilisation, flyable days, plan-vs-actual, late-flight prediction results and the
+  November 2026 comparison, from `data/shareable/` and the result files in `reports/` once the scripts
+  have been run.
+- **Project Status**: what is implemented, pending, undecided and not claimed.
 
-## Private operational dataset mode (local only)
-
-The private package must stay outside the repository. Point the environment
-variable at the package **root** for the current terminal session, then start
-the app as usual:
+### Private operational dataset mode (local only)
 
 ```powershell
 $env:AGRIFLIGHT_DATA_DIR = (Resolve-Path "..\Dataset\AgriFlight_Integrated_v0_2").Path
 streamlit run app/app.py
 ```
 
-The app still opens in synthetic mode. Choose **Data mode -> Private
-operational dataset** in the sidebar. If the variable is missing or wrong, the
-app shows an error rather than substitute data. Do not put the path in a
-committed file. See [docs/operational_dataset.md](docs/operational_dataset.md)
-for supported tables, join rules and budget safeguards.
-
-## Reproducible EDA (private outputs)
-
-```powershell
-$env:AGRIFLIGHT_DATA_DIR = (Resolve-Path "..\Dataset\AgriFlight_Integrated_v0_2").Path
-python scripts/run_eda.py
-```
-
-The results are written to `..\Analysis_Private\eda_v0_1`, outside the repository and the dataset. Never
-copy them into this repository. Methods and limitations are in
+The app still opens in synthetic mode; choose **Data mode -> Private operational dataset** in the
+sidebar. If the variable is missing or wrong, the app shows an error rather than substitute data. Do
+not put the path in a committed file. The private EDA (`python scripts/run_eda.py`) writes only to
+`..\Analysis_Private\`. See [docs/operational_dataset.md](docs/operational_dataset.md) and
 [docs/eda_methodology.md](docs/eda_methodology.md).
 
-## Rule-based scheduling baseline (fictional demo)
-
-```powershell
-python scripts/run_schedule.py
-```
-
-This runs a deterministic rule-based scheduler on the entirely fictional
-scenario in `examples/scheduling_demo/`. The same result appears in the app's
-synthetic mode under **Scheduling baseline**. The outputs are draft planning
-results with estimated costs: not dispatch authorisation, not optimisation, and
-not operationally validated. See [docs/scheduling_baseline.md](docs/scheduling_baseline.md).
-
-## CP-SAT optimizer comparison (fictional scenarios)
-
-```powershell
-python -m pip install -e ".[app,dev,optimizer]"   # adds ortools (tested 9.15.6755)
-python scripts/compare_schedulers.py
-```
-
-This compares the rule-based baseline with an OR-Tools CP-SAT model that
-follows the same rules. Both use the same cost module and the same independent
-checker. In the app: synthetic mode → **Scheduling baseline** → **Run optimizer
-comparison**. The results are fictional and demonstrate model behaviour only.
-See [docs/scheduling_optimizer.md](docs/scheduling_optimizer.md).
-
-## Run the tests
-
-```bash
-python -m pytest
-```
-
-## Using the synthetic demo
-
-1. Start the dashboard; the sidebar defaults to **Bundled synthetic demo**.
-2. **Overview**: record counts by type, distinct units/clients and valid date
-   ranges. Counts are *source rows*, not completed flights or services.
-3. **Data Explorer**: filter by operating unit and record type. Choose
-   *Upload a CSV* in the sidebar to inspect another file in the
-   [demonstration schema](docs/data_contract.md).
-4. **Data Quality**: the demo intentionally contains 7 issues (duplicate ID,
-   missing unit ID, impossible date, negative area, non-numeric area,
-   undocumented record type), so validation is expected to **fail**.
-5. **Project Status**: implemented vs. pending work and open business decisions.
-
-## Implemented vs. planned
+## Implemented and not claimed
 
 | Area | Status |
 | --- | --- |
-| Synthetic demonstration dataset + data contract | Implemented |
-| CSV loader (text-preserving, row provenance) | Implemented, tested |
-| Data-quality validator (structured issue table) | Implemented, tested |
-| Summary service (counts, date ranges, blanks) | Implemented, tested |
-| Streamlit dashboard (4 views, in-memory upload) | Implemented; headless smoke-tested |
-| Private-mode read-only integration (18 tables, 4 views) | Implemented; tested with fictional fixtures; awaiting student review |
-| EDA, coverage-target feasibility, feature-availability review | Implemented; run on private data (results private); awaiting student review |
-| Historical-mean baseline | Implemented and tested; not fitted or evaluated on operational targets |
-| Coverage prediction models (ML) | Blocked: no verified daily-hectare targets in the inspected package |
-| Rule-based scheduling baseline (draft itineraries, estimated costs, independent checker) | Implemented; tested on fictional scenarios only; awaiting student review |
-| OR-Tools CP-SAT optimizer and baseline comparison | Implemented; fictional scenarios only; awaiting student review |
-| Completed-service event ledger, cadence (30 +/- 5 days) evaluation | Planned - business rules unconfirmed |
-| Coverage prediction (baseline + ML), scheduling, routing, cost & scenario analysis | Planned (see proposal) |
+| Synthetic demo data, loader, validator, summaries | Implemented, tested |
+| Private-mode read-only integration (18 tables), EDA, coverage-target feasibility | Implemented; tested with fictional fixtures; results private |
+| Coverage prediction (daily hectares) | Blocked: no verified daily-hectare targets; historical-mean baseline implemented but not fitted |
+| Anonymised shareable dataset | Implemented; published in `data/shareable/` |
+| Utilisation, flyability, plan-vs-actual | Implemented; run on the shareable data |
+| Late-flight prediction | Implemented; evaluated on the shareable data only |
+| Rule-based baseline and CP-SAT optimizer | Implemented; fictional scenarios and the anonymised November 2026 scenario |
+| Fleet & weather dashboard tab | Implemented |
+| Completed-service ledger, cadence evaluation, overnight/multi-day scheduling, cost analysis | Not implemented: business rules and cost rates unconfirmed |
 
 ## Repository layout
 
 ```
-app/app.py                         Streamlit UI (presentation only)
-src/agriflight/data/schema.py      Demonstration schema definition
-src/agriflight/data/loader.py      CSV loading
-src/agriflight/data/validation.py  Data-quality rules -> issue table
-src/agriflight/services/           Summaries and project-status content
-src/agriflight/operational/        Private-package contract, loader, checks, summaries
-app/operational_views.py           Private-mode views (presentation only)
-src/agriflight/baselines/          Guarded historical-mean baseline
-scripts/run_eda.py                 Reproducible private EDA run
-src/agriflight/scheduling/         Rule-based scheduling baseline, costs, checker
-examples/scheduling_demo/          Fictional scheduling scenario (+ generator)
-scripts/run_schedule.py            Scheduling baseline run
-scripts/compare_schedulers.py      Baseline vs CP-SAT optimizer comparison
-examples/scheduling_comparison/    Fictional comparison scenarios (+ generator)
-data/sample/                       Synthetic demonstration data only
-tests/                             pytest suite (incl. headless app smoke test)
-docs/                              Architecture, data contract, checkpoint notes
+app/                       Streamlit UI (presentation only): app.py and per-tab views
+src/agriflight/data/       Demonstration schema, loader, validator
+src/agriflight/services/   Summaries, project status, Fleet & weather service
+src/agriflight/operational/  Private-package contract, loader, checks, summaries, EDA
+src/agriflight/baselines/  Guarded historical-mean baseline
+src/agriflight/utilisation/  Fleet utilisation, weather flyability, plan-vs-actual
+src/agriflight/prediction/   Late-flight features, evaluation, checks
+src/agriflight/scheduling/   Contracts, rule baseline, CP-SAT optimizer, checker, costs, month evaluation
+src/agriflight/shareable.py  Anonymisation rules for data/shareable
+scripts/                   Command-line runs (EDA, utilisation, prediction, scheduling)
+data/sample/               Synthetic demonstration data
+data/shareable/            Anonymised shareable dataset and November 2026 scenarios
+examples/                  Fictional scenarios and assumption files
+tests/                     pytest suite (fictional fixtures; headless app smoke tests)
+docs/                      Methods, results, checkpoint notes, AI assistance log
+requirements.txt           Pinned environment
 ```
 
-See [docs/architecture.md](docs/architecture.md),
-[docs/data_contract.md](docs/data_contract.md) and
-[docs/technical_checkpoint.md](docs/technical_checkpoint.md).
+## Documentation
+
+- [docs/reproducibility.md](docs/reproducibility.md): environment, seeds, commands, expected numbers
+- [docs/architecture.md](docs/architecture.md): components and data flow
+- [docs/data_contract.md](docs/data_contract.md): synthetic demonstration schema
+- [docs/operational_dataset.md](docs/operational_dataset.md), [docs/eda_methodology.md](docs/eda_methodology.md): private mode
+- [docs/utilisation_analysis.md](docs/utilisation_analysis.md): utilisation and plan-vs-actual
+- [docs/late_flight_prediction.md](docs/late_flight_prediction.md): late-flight prediction
+- [docs/scheduling_baseline.md](docs/scheduling_baseline.md), [docs/scheduling_optimizer.md](docs/scheduling_optimizer.md): schedulers on fictional scenarios
+- [docs/scheduling_real_month.md](docs/scheduling_real_month.md): November 2026 evaluation
+- [docs/technical_checkpoint.md](docs/technical_checkpoint.md): milestone record
+- [docs/ai_assistance_log.md](docs/ai_assistance_log.md): AI assistance and student actions
